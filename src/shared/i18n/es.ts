@@ -628,6 +628,25 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  practice: {
+    ladder: {
+      startAt: 'empieza en',
+      target: 'objetivo',
+      step: 'escalón',
+      cleanPasses: 'pasadas limpias',
+      start: 'Empezar escalera',
+      bestTitle: 'Mejor tempo tocado limpio en esta sección',
+      best: (bpm: number) => `récord ${bpm} bpm`,
+      playingAt: 'tocando a',
+      pass: (done: number, required: number) => `pasada ${done}/${required}`,
+      clean: 'limpio',
+      missed: 'fallé',
+      cleanOfTotal: (clean: number, total: number) => `${clean}/${total} limpias`,
+      finish: 'Terminar',
+      reached: (bpm: number) => `Llegaste a ${bpm} BPM limpio. Sesión registrada.`,
+      saved: (bpm: number) => `Sesión registrada — mejor tempo ${bpm} BPM.`
+    }
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',

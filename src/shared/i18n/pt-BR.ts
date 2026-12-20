@@ -667,6 +667,26 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  practice: {
+    /** The tempo ladder (SpeedTrainer). */
+    ladder: {
+      startAt: 'começa em',
+      target: 'alvo',
+      step: 'degrau',
+      cleanPasses: 'passadas limpas',
+      start: 'Começar escada',
+      bestTitle: 'Melhor tempo já tocado limpo neste trecho',
+      best: (bpm: number) => `recorde ${bpm} bpm`,
+      playingAt: 'tocando em',
+      pass: (done: number, required: number) => `passada ${done}/${required}`,
+      clean: 'limpo',
+      missed: 'errei',
+      cleanOfTotal: (clean: number, total: number) => `${clean}/${total} limpas`,
+      finish: 'Encerrar',
+      reached: (bpm: number) => `Chegou aos ${bpm} BPM limpo. Sessão registrada.`,
+      saved: (bpm: number) => `Sessão registrada — melhor tempo ${bpm} BPM.`
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

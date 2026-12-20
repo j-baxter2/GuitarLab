@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode } from 'react'
 import { NeuButton, NeuInput, Badge, cx } from '../../components/ui'
 import { IconCheck, IconX, IconFlame } from '../../components/ui/icons'
 import { api } from '../../lib/api'
+import { useStrings } from '../../lib/i18n'
 import type { Instrument } from '@shared/types'
 
 /**
@@ -24,6 +25,7 @@ export function SpeedTrainer({
   onSpeedChange: (bpm: number) => void
   onDone: (message: string) => void
 }): ReactNode {
+  const str = useStrings()
   const [startBpm, setStartBpm] = useState(() => Math.round(originalBpm * 0.6))
   const [targetBpm, setTargetBpm] = useState(() => Math.round(originalBpm))
   const [currentBpm, setCurrentBpm] = useState(() => Math.round(originalBpm * 0.6))
@@ -105,8 +107,8 @@ export function SpeedTrainer({
     setRunning(false)
     onDone(
       reachedTarget
-        ? `Chegou aos ${targetBpm} BPM limpo. Sessão registrada.`
-        : `Sessão registrada — melhor tempo ${bestBpm ?? currentBpm} BPM.`
+        ? str.practice.ladder.reached(targetBpm)
+        : str.practice.ladder.saved(bestBpm ?? currentBpm)
     )
   }
 
@@ -121,7 +123,7 @@ export function SpeedTrainer({
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-28">
             <NeuInput
-              label="começa em"
+              label={str.practice.ladder.startAt}
               type="number"
               value={startBpm}
               onChange={(e) => setStartBpm(Number(e.target.value))}
@@ -129,7 +131,7 @@ export function SpeedTrainer({
           </div>
           <div className="w-28">
             <NeuInput
-              label="alvo"
+              label={str.practice.ladder.target}
               type="number"
               value={targetBpm}
               onChange={(e) => setTargetBpm(Number(e.target.value))}
@@ -137,7 +139,7 @@ export function SpeedTrainer({
           </div>
           <div className="w-24">
             <NeuInput
-              label="degrau"
+              label={str.practice.ladder.step}
               type="number"
               value={step}
               onChange={(e) => setStep(Number(e.target.value))}
@@ -145,7 +147,7 @@ export function SpeedTrainer({
           </div>
           <div className="w-32">
             <NeuInput
-              label="passadas limpas"
+              label={str.practice.ladder.cleanPasses}
               type="number"
               min={1}
               value={requiredPasses}
@@ -153,27 +155,25 @@ export function SpeedTrainer({
             />
           </div>
           <NeuButton variant="accent" onClick={begin}>
-            Começar escada
+            {str.practice.ladder.start}
           </NeuButton>
           {bestBpm && (
-            <Badge tone="ok" title="Melhor tempo já tocado limpo neste trecho">
-              <IconFlame width={12} height={12} /> recorde {Math.round(bestBpm)} bpm
+            <Badge tone="ok" title={str.practice.ladder.bestTitle}>
+              <IconFlame width={12} height={12} /> {str.practice.ladder.best(Math.round(bestBpm))}
             </Badge>
           )}
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-5">
           <div>
-            <div className="micro-label mb-1">tocando em</div>
+            <div className="micro-label mb-1">{str.practice.ladder.playingAt}</div>
             <div className="gradient-text text-3xl font-bold tabular-nums">{currentBpm}</div>
           </div>
 
           <div className="min-w-[160px] flex-1">
             <div className="text-txt-dim mb-1.5 flex justify-between text-[11px]">
               <span>{startBpm}</span>
-              <span>
-                passada {passesAtCurrent}/{requiredPasses}
-              </span>
+              <span>{str.practice.ladder.pass(passesAtCurrent, requiredPasses)}</span>
               <span>{targetBpm}</span>
             </div>
             <div className="neu-inset-sm h-2.5 overflow-hidden rounded-full">
@@ -189,21 +189,21 @@ export function SpeedTrainer({
               onClick={() => void markPass(true)}
               className="neu-press text-ok flex items-center gap-1.5 rounded-[14px] px-4 py-2.5 text-sm font-semibold"
             >
-              <IconCheck width={16} height={16} /> limpo
+              <IconCheck width={16} height={16} /> {str.practice.ladder.clean}
             </button>
             <button
               onClick={() => void markPass(false)}
               className="neu-press text-danger flex items-center gap-1.5 rounded-[14px] px-4 py-2.5 text-sm font-semibold"
             >
-              <IconX width={16} height={16} /> errei
+              <IconX width={16} height={16} /> {str.practice.ladder.missed}
             </button>
           </div>
 
           <div className="text-txt-dim text-xs tabular-nums">
-            {cleanPasses}/{totalPasses} limpas
+            {str.practice.ladder.cleanOfTotal(cleanPasses, totalPasses)}
           </div>
 
-          <NeuButton onClick={() => void finish(false)}>Encerrar</NeuButton>
+          <NeuButton onClick={() => void finish(false)}>{str.practice.ladder.finish}</NeuButton>
         </div>
       )}
     </div>

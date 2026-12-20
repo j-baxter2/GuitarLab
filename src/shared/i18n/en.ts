@@ -624,6 +624,25 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  practice: {
+    ladder: {
+      startAt: 'starts at',
+      target: 'target',
+      step: 'step',
+      cleanPasses: 'clean passes',
+      start: 'Start ladder',
+      bestTitle: 'Fastest tempo played clean in this section',
+      best: (bpm: number) => `best ${bpm} bpm`,
+      playingAt: 'playing at',
+      pass: (done: number, required: number) => `pass ${done}/${required}`,
+      clean: 'clean',
+      missed: 'missed',
+      cleanOfTotal: (clean: number, total: number) => `${clean}/${total} clean`,
+      finish: 'End',
+      reached: (bpm: number) => `Reached ${bpm} BPM clean. Session saved.`,
+      saved: (bpm: number) => `Session saved — best tempo ${bpm} BPM.`
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',
