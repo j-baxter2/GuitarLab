@@ -624,6 +624,14 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  startup: {
+    bridgeTitle: 'Bridge to the main process unavailable',
+    bridgeBody: {
+      before:
+        'The preload script did not load, so the app cannot talk to the database or the files. Run',
+      after: 'and open it again. If it keeps happening, check the main process console.'
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',

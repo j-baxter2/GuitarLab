@@ -667,6 +667,16 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  /** The screen shown when the preload bridge did not load (main.tsx). */
+  startup: {
+    bridgeTitle: 'Ponte com o processo principal indisponível',
+    /** Around the command, which stays in code. */
+    bridgeBody: {
+      before:
+        'O script de preload não carregou, então o app não consegue falar com o banco nem com os arquivos. Rode',
+      after: 'e abra de novo. Se persistir, confira o console do processo principal.'
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

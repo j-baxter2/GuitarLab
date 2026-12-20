@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import './design/tokens.css'
+import { useLocaleStore } from './lib/i18n'
+import { catalogFor } from '@shared/i18n/catalogs'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Elemento #root não encontrado')
@@ -12,6 +14,8 @@ if (!root) throw new Error('Elemento #root não encontrado')
  * instead — a white screen tells the user nothing.
  */
 if (!window.api) {
+  // read straight from the store: this runs before React, so there is no hook
+  const str = catalogFor(useLocaleStore.getState().locale).startup
   root.innerHTML = `
     <div style="height:100%;display:grid;place-items:center;padding:40px;
                 font-family:Inter,system-ui,sans-serif;color:#f2f2f5;text-align:center">
@@ -20,12 +24,11 @@ if (!window.api) {
         <h1 style="margin:0 0 12px;font-size:20px;
                    background:linear-gradient(135deg,#FFD15C,#FF8A5C 45%,#FF4E8A);
                    -webkit-background-clip:text;background-clip:text;color:transparent">
-          Ponte com o processo principal indisponível
+          ${str.bridgeTitle}
         </h1>
         <p style="margin:0;color:#8b8b98;font-size:14px;line-height:1.6">
-          O script de preload não carregou, então o app não consegue falar com o banco
-          nem com os arquivos. Rode <code style="font-family:monospace">npm run build</code>
-          e abra de novo. Se persistir, confira o console do processo principal.
+          ${str.bridgeBody.before} <code style="font-family:monospace">npm run build</code>
+          ${str.bridgeBody.after}
         </p>
       </div>
     </div>`

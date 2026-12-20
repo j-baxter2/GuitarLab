@@ -628,6 +628,14 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  startup: {
+    bridgeTitle: 'Puente con el proceso principal no disponible',
+    bridgeBody: {
+      before:
+        'El script de preload no cargó, así que la app no puede hablar con la base de datos ni con los archivos. Ejecuta',
+      after: 'y ábrela de nuevo. Si sigue pasando, revisa la consola del proceso principal.'
+    }
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',
