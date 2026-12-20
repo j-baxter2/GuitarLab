@@ -41,6 +41,7 @@ type Source = 'gp_synth' | 'stems' | 'youtube'
 const SPEEDS = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.25]
 
 function SongPicker(): ReactNode {
+  const str = useStrings()
   const go = useNav((s) => s.go)
   const [songs, setSongs] = useState<SongView[]>([])
   useEffect(() => {
@@ -49,13 +50,13 @@ function SongPicker(): ReactNode {
 
   return (
     <div className="scroll-area h-full px-6 py-4">
-      <h2 className="mb-4 text-lg font-bold">Escolha o que estudar</h2>
+      <h2 className="mb-4 text-lg font-bold">{str.practice.screen.pickTitle}</h2>
       {songs.length === 0 ? (
         <EmptyState
           icon={<IconPractice width={26} height={26} />}
-          title="Nenhuma música importada"
-          description="Volte ao Setlist e importe as pastas gptabs/ e songs/."
-          action={<NeuButton onClick={() => go({ name: 'setlist' })}>Ir para o Setlist</NeuButton>}
+          title={str.practice.screen.noSongs}
+          description={str.practice.screen.noSongsBody}
+          action={<NeuButton onClick={() => go({ name: 'setlist' })}>{str.practice.screen.toSetlist}</NeuButton>}
         />
       ) : (
         <div className="grid gap-2.5 sm:grid-cols-2">
@@ -75,7 +76,7 @@ function SongPicker(): ReactNode {
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   {s.hasGuitarPro && <Badge tone="accent">GP</Badge>}
-                  {s.hasAudio && <Badge tone="info">áudio</Badge>}
+                  {s.hasAudio && <Badge tone="info">{str.practice.screen.audio}</Badge>}
                 </div>
               </div>
             </NeuCard>
@@ -157,7 +158,7 @@ export function PracticeScreen({
       try {
         setGpData(await api.gp.readFile(gp.path))
       } catch (err) {
-        show(err instanceof Error ? err.message : 'Falha ao ler o arquivo Guitar Pro', 'danger')
+        show(err instanceof Error ? err.message : str.practice.screen.gpReadFailed, 'danger')
       }
     } else {
       setGpData(null)
@@ -307,7 +308,7 @@ export function PracticeScreen({
         })
       }
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao consultar a IA', 'danger')
+      show(err instanceof Error ? err.message : str.practice.screen.aiFailed, 'danger')
     } finally {
       setInsightLoading(false)
     }
@@ -324,8 +325,8 @@ export function PracticeScreen({
   if (!song) {
     return (
       <EmptyState
-        title="Música não encontrada"
-        action={<NeuButton onClick={() => go({ name: 'setlist' })}>Voltar</NeuButton>}
+        title={str.errors.songNotFound}
+        action={<NeuButton onClick={() => go({ name: 'setlist' })}>{str.common.back}</NeuButton>}
       />
     )
   }
@@ -344,14 +345,14 @@ export function PracticeScreen({
           {/* header */}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="micro-label">{song.artist ?? 'sem artista'}</div>
+              <div className="micro-label">{song.artist ?? str.practice.screen.noArtist}</div>
               <h1 className="truncate text-xl font-bold">{song.title}</h1>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {song.tuning && <Badge tone="accent">{song.tuning.name}</Badge>}
               {song.musicalKey && <Badge tone="info">{song.musicalKey}</Badge>}
               {song.timeSignature && <Badge>{song.timeSignature}</Badge>}
-              <Badge>{Math.round(targetBpm)} bpm original</Badge>
+              <Badge>{str.practice.screen.originalBpm(Math.round(targetBpm))}</Badge>
             </div>
           </div>
 
@@ -406,8 +407,8 @@ export function PracticeScreen({
               ) : (
                 <EmptyState
                   icon={<IconPractice width={26} height={26} />}
-                  title="Sem arquivo Guitar Pro"
-                  description="Essa música não tem tablatura importada. Coloque um .gp/.gp3/.gp4/.gp5/.gtp na pasta gptabs/ e importe de novo."
+                  title={str.practice.screen.noGp}
+                  description={str.practice.screen.noGpBody}
                 />
               ))}
 
@@ -417,11 +418,11 @@ export function PracticeScreen({
               ) : (
                 <EmptyState
                   icon={<IconWave width={26} height={26} />}
-                  title="Sem stems separados"
+                  title={str.practice.screen.noStems}
                   description={
                     song.hasAudio
-                      ? 'Essa música tem áudio local. Abra o Laboratório e rode a separação de stems para gerar guitarra isolada e backing track.'
-                      : 'Importe o arquivo de áudio dessa música em songs/ para poder separar os stems.'
+                      ? str.practice.screen.noStemsHasAudio
+                      : str.practice.screen.noStemsNoAudio
                   }
                   action={
                     song.hasAudio ? (
@@ -429,7 +430,7 @@ export function PracticeScreen({
                         variant="accent"
                         onClick={() => go({ name: 'lab', songId: song.id })}
                       >
-                        Abrir Laboratório
+                        {str.practice.screen.openLab}
                       </NeuButton>
                     ) : undefined
                   }
@@ -439,11 +440,11 @@ export function PracticeScreen({
             {source === 'youtube' && (
               <EmptyState
                 icon={<IconYoutube width={26} height={26} />}
-                title="Vídeos de estudo"
-                description="Busque as três versões (Lesson w/ Tabs, Backing Track, Guitar Only) na tela da música."
+                title={str.practice.screen.videos}
+                description={str.practice.screen.videosBody}
                 action={
                   <NeuButton onClick={() => go({ name: 'song', songId: song.id })}>
-                    Abrir a música
+                    {str.practice.screen.openSong}
                   </NeuButton>
                 }
               />
@@ -464,7 +465,7 @@ export function PracticeScreen({
         <aside className="hidden w-64 shrink-0 flex-col gap-3 lg:flex">
           {sections.length > 0 && (
             <NeuCard className="shrink-0 p-3.5">
-              <div className="micro-label mb-2.5">Trechos</div>
+              <div className="micro-label mb-2.5">{str.practice.screen.sections}</div>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   onClick={() => applySection(null)}
@@ -473,13 +474,13 @@ export function PracticeScreen({
                     activeSection === null ? 'neu-glow gradient-text' : 'neu-press text-txt-dim'
                   )}
                 >
-                  tudo
+                  {str.practice.screen.all}
                 </button>
                 {sections.map((s) => (
                   <button
                     key={s.id}
                     onClick={() => applySection(s.id)}
-                    title={`compassos ${(s.startBar ?? 0) + 1}–${(s.endBar ?? 0) + 1}`}
+                    title={str.practice.screen.bars((s.startBar ?? 0) + 1, (s.endBar ?? 0) + 1)}
                     className={cx(
                       'rounded-full px-2.5 py-1 text-[11px] font-semibold',
                       activeSection === s.id ? 'neu-glow gradient-text' : 'neu-press text-txt-dim'
@@ -494,7 +495,7 @@ export function PracticeScreen({
 
           {tracks.length > 0 && source === 'gp_synth' && (
             <NeuCard className="shrink-0 p-3.5">
-              <div className="micro-label mb-2.5">Trilhas</div>
+              <div className="micro-label mb-2.5">{str.practice.screen.tracks}</div>
               {/*
                 Capped and scrolling rather than as tall as the arrangement: a
                 five-guitar score would otherwise push the tips card below it
@@ -515,7 +516,7 @@ export function PracticeScreen({
                             ? 'text-txt-dim'
                             : 'text-txt-micro'
                       )}
-                      title={`${t.name} · ${t.instrument ?? 'sem instrumento'} — clique para mostrar/ocultar na partitura`}
+                      title={str.practice.screen.trackTitle(t.name, t.instrument ?? str.practice.screen.noInstrument)}
                     >
                       {visibleTracks.includes(t.index) ? '● ' : '○ '}
                       {t.name}
@@ -526,7 +527,7 @@ export function PracticeScreen({
                         'rounded-md px-1.5 py-0.5 text-[10px] font-bold',
                         t.muted ? 'bg-danger/20 text-danger' : 'neu-press text-txt-micro'
                       )}
-                      title="Silenciar"
+                      title={str.practice.screen.mute}
                     >
                       M
                     </button>
@@ -544,9 +545,8 @@ export function PracticeScreen({
                   ))}
               </div>
               <p className="text-txt-micro mt-2.5 text-[10px] leading-snug">
-                Clique no nome para mostrar a trilha na partitura. <b>M</b> silencia e <b>S</b> deixa
-                em solo no áudio — silencie a guitarra e toque por cima: é o seu backing track
-                direto da tablatura.
+                {str.practice.screen.tracksHelp.start} <b>M</b> {str.practice.screen.tracksHelp.mutes} <b>S</b>{' '}
+                {str.practice.screen.tracksHelp.solos}
               </p>
             </NeuCard>
           )}
@@ -555,7 +555,7 @@ export function PracticeScreen({
             <div className="flex shrink-0 items-center gap-2">
               <IconSparkle width={15} height={15} className="text-accent-2 shrink-0" />
               <span className="gradient-text flex-1 text-xs font-semibold">
-                Dicas para esta música
+                {str.practice.screen.tips}
               </span>
               {insightLoading && <Spinner size={14} />}
             </div>
@@ -582,18 +582,16 @@ export function PracticeScreen({
                     onClick={askInsight}
                     disabled={insightLoading}
                     className="neu-press text-txt-dim hover:text-txt shrink-0 rounded-[11px] px-2.5 py-1 text-[10px] font-semibold disabled:opacity-50"
-                    title="Consulta a IA de novo e substitui as dicas salvas"
+                    title={str.practice.screen.tipsAgainTitle}
                   >
-                    Buscar de novo
+                    {str.practice.screen.tipsAgain}
                   </button>
                 </div>
               </>
             ) : (
               <div className="mt-3 flex min-h-0 flex-1 flex-col justify-between gap-3">
                 <p className="text-txt-micro text-[11px] leading-snug">
-                  Uma explicação parte por parte: o que cada trecho exige, a dificuldade de 1 a 5
-                  estrelas e um exercício com BPM para cada um. Fica salvo depois da primeira
-                  busca.
+                  {str.practice.screen.tipsBody}
                 </p>
                 <NeuButton
                   variant="accent"
@@ -601,7 +599,7 @@ export function PracticeScreen({
                   disabled={insightLoading}
                   className="shrink-0 !py-2 !text-[11px]"
                 >
-                  {insightLoading ? 'Consultando…' : 'Buscar dicas'}
+                  {insightLoading ? str.practice.screen.asking : str.practice.screen.getTips}
                 </NeuButton>
               </div>
             )}
@@ -623,7 +621,7 @@ export function PracticeScreen({
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <IconButton
-              title={playing ? 'Pausar' : 'Tocar'}
+              title={playing ? str.practice.screen.pause : str.practice.screen.play}
               size={48}
               active={playing}
               onClick={() => (playing ? tabRef.current?.pause() : tabRef.current?.play())}
@@ -632,7 +630,7 @@ export function PracticeScreen({
               {playing ? <IconPause width={20} height={20} /> : <IconPlay width={20} height={20} />}
             </IconButton>
             <IconButton
-              title="Parar"
+              title={str.practice.screen.stop}
               size={40}
               onClick={() => tabRef.current?.stop()}
               disabled={!gpTransport}
@@ -653,7 +651,7 @@ export function PracticeScreen({
               <IconLoop width={16} height={16} />
             </IconButton>
             <IconButton
-              title="Metrônomo"
+              title={str.practice.screen.metronome}
               size={40}
               active={metronome}
               disabled={!gpTransport}
@@ -666,7 +664,7 @@ export function PracticeScreen({
               <IconMetronome width={16} height={16} />
             </IconButton>
             <IconButton
-              title="Contagem inicial"
+              title={str.practice.screen.countIn}
               size={40}
               active={countIn}
               disabled={!gpTransport}
@@ -684,7 +682,7 @@ export function PracticeScreen({
           <div className="min-w-[280px] flex-1">
             <div className="mb-1.5 flex items-baseline justify-between">
               <span className="micro-label">
-                velocidade{!gpTransport && ' da tablatura'}
+                {gpTransport ? str.practice.screen.speed : str.practice.screen.speedOfTab}
               </span>
               <span className="gradient-text text-sm font-bold tabular-nums">
                 {currentBpm} bpm · {Math.round(speed * 100)}%
@@ -711,7 +709,7 @@ export function PracticeScreen({
               onClick={() => setShowTrainer(!showTrainer)}
               disabled={!gpTransport}
             >
-              Treinador
+              {str.practice.screen.trainer}
             </NeuButton>
           </div>
         </div>

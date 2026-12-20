@@ -624,6 +624,60 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  practice: {
+    screen: {
+      pickTitle: 'Choose what to practice',
+      noSongs: 'No songs imported',
+      noSongsBody: 'Go back to the Setlist and import the gptabs/ and songs/ folders.',
+      toSetlist: 'Go to the Setlist',
+      audio: 'audio',
+      gpReadFailed: 'Could not read the Guitar Pro file',
+      aiFailed: 'Could not reach the AI',
+      noArtist: 'no artist',
+      originalBpm: (bpm: number) => `${bpm} bpm original`,
+      noGp: 'No Guitar Pro file',
+      noGpBody:
+        'This song has no tab imported. Put a .gp/.gp3/.gp4/.gp5/.gtp in the gptabs/ folder and import again.',
+      noStems: 'No separated stems',
+      noStemsHasAudio:
+        'This song has local audio. Open the Lab and run stem separation to get an isolated guitar and a backing track.',
+      noStemsNoAudio: 'Import this song’s audio file into songs/ to be able to separate the stems.',
+      openLab: 'Open the Lab',
+      videos: 'Practice videos',
+      videosBody:
+        'Find the three versions (Lesson w/ Tabs, Backing Track, Guitar Only) on the song screen.',
+      openSong: 'Open the song',
+      sections: 'Sections',
+      all: 'all',
+      bars: (from: number, to: number) => `bars ${from}–${to}`,
+      tracks: 'Tracks',
+      trackTitle: (name: string, instrument: string) =>
+        `${name} · ${instrument} — click to show/hide in the score`,
+      noInstrument: 'no instrument',
+      mute: 'Mute',
+      tracksHelp: {
+        start: 'Click a name to show the track in the score.',
+        mutes: 'mutes and',
+        solos:
+          'solos it in the audio — mute the guitar and play over it: your backing track, straight from the tab.'
+      },
+      tips: 'Tips for this song',
+      tipsBody:
+        'A part-by-part explanation: what each section demands, its difficulty from 1 to 5 stars and an exercise with a BPM for each. It is saved after the first request.',
+      getTips: 'Get tips',
+      asking: 'Asking…',
+      tipsAgain: 'Ask again',
+      tipsAgainTitle: 'Asks the AI again and replaces the saved tips',
+      play: 'Play',
+      pause: 'Pause',
+      stop: 'Stop',
+      metronome: 'Metronome',
+      countIn: 'Count-in',
+      speed: 'speed',
+      speedOfTab: 'tab speed',
+      trainer: 'Trainer'
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',

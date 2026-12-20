@@ -667,6 +667,62 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  practice: {
+    /** The practice screen and its song picker (PracticeScreen). */
+    screen: {
+      pickTitle: 'Escolha o que estudar',
+      noSongs: 'Nenhuma música importada',
+      noSongsBody: 'Volte ao Setlist e importe as pastas gptabs/ e songs/.',
+      toSetlist: 'Ir para o Setlist',
+      audio: 'áudio',
+      gpReadFailed: 'Falha ao ler o arquivo Guitar Pro',
+      aiFailed: 'Falha ao consultar a IA',
+      noArtist: 'sem artista',
+      originalBpm: (bpm: number) => `${bpm} bpm original`,
+      noGp: 'Sem arquivo Guitar Pro',
+      noGpBody:
+        'Essa música não tem tablatura importada. Coloque um .gp/.gp3/.gp4/.gp5/.gtp na pasta gptabs/ e importe de novo.',
+      noStems: 'Sem stems separados',
+      noStemsHasAudio:
+        'Essa música tem áudio local. Abra o Laboratório e rode a separação de stems para gerar guitarra isolada e backing track.',
+      noStemsNoAudio: 'Importe o arquivo de áudio dessa música em songs/ para poder separar os stems.',
+      openLab: 'Abrir Laboratório',
+      videos: 'Vídeos de estudo',
+      videosBody:
+        'Busque as três versões (Lesson w/ Tabs, Backing Track, Guitar Only) na tela da música.',
+      openSong: 'Abrir a música',
+      sections: 'Trechos',
+      all: 'tudo',
+      bars: (from: number, to: number) => `compassos ${from}–${to}`,
+      tracks: 'Trilhas',
+      trackTitle: (name: string, instrument: string) =>
+        `${name} · ${instrument} — clique para mostrar/ocultar na partitura`,
+      noInstrument: 'sem instrumento',
+      mute: 'Silenciar',
+      /** Around the bold M and S, which stay in code. */
+      tracksHelp: {
+        start: 'Clique no nome para mostrar a trilha na partitura.',
+        mutes: 'silencia e',
+        solos:
+          'deixa em solo no áudio — silencie a guitarra e toque por cima: é o seu backing track direto da tablatura.'
+      },
+      tips: 'Dicas para esta música',
+      tipsBody:
+        'Uma explicação parte por parte: o que cada trecho exige, a dificuldade de 1 a 5 estrelas e um exercício com BPM para cada um. Fica salvo depois da primeira busca.',
+      getTips: 'Buscar dicas',
+      asking: 'Consultando…',
+      tipsAgain: 'Buscar de novo',
+      tipsAgainTitle: 'Consulta a IA de novo e substitui as dicas salvas',
+      play: 'Tocar',
+      pause: 'Pausar',
+      stop: 'Parar',
+      metronome: 'Metrônomo',
+      countIn: 'Contagem inicial',
+      speed: 'velocidade',
+      speedOfTab: 'velocidade da tablatura',
+      trainer: 'Treinador'
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

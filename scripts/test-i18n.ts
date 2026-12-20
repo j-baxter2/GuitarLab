@@ -101,6 +101,10 @@ const SAME_ON_PURPOSE = new Set([
   'nav.setlist',
   'nav.settings',
   'nav.tuner',
+  // the practice screen: the same words in Spanish, checked one by one
+  'practice.screen.mute',
+  'practice.screen.asking',
+  'practice.screen.pause',
   'labels.role.lesson_tabs',
   'labels.role.backing_track',
   'labels.role.guitar_only',
