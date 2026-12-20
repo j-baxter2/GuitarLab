@@ -202,6 +202,15 @@ export const ptBR = {
     labOffline:
       'Instale e ligue na aba Laboratório. Só é necessário para stems e análise automática.',
 
+    groupUgSub: 'Login para baixar tablaturas Guitar Pro sozinho',
+    aiRow: 'IA',
+    testFailed: 'Falhou',
+    fieldSave: 'salvar',
+    ffmpegInstall: 'Baixar e instalar',
+    ffmpegDownloading: 'Baixando',
+    ffmpegInstalling: 'Instalando',
+    ffmpegInstalled: 'FFmpeg instalado',
+
     fields: {
       spotifyClientId: 'Client ID',
       spotifyClientIdHint:
@@ -229,6 +238,13 @@ export const ptBR = {
       demucsModelHint: 'htdemucs_6s separa em 6 faixas; htdemucs faz 4 com qualidade melhor.',
       demucsSegment: 'Segmento',
       demucsSegmentHint: 'Fatia o áudio para caber na memória da GPU. Menor = menos VRAM.',
+      ugUsername: 'Usuário ou e-mail',
+      ugUsernameHint:
+        'Opcional. A janela de download já guarda o login feito nela; isto só entra quando essa sessão expira.',
+      ugPassword: 'Senha',
+      ugPasswordHint:
+        'Guardada cifrada pelo sistema. Quem entra no Ultimate Guitar pelo Google não tem senha para pôr aqui: faça o login uma vez na própria janela.',
+      ollamaModelPlaceholder: 'ex.: llama3.1:8b',
       ffmpegPath: 'Caminho do FFmpeg',
       ffmpegPathHint:
         'Vazio usa o que estiver no PATH. O ffprobe é derivado desse mesmo caminho.'

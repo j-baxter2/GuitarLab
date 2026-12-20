@@ -13,6 +13,7 @@ import { api, isError } from '../../lib/api'
 import { SettingField } from './SettingField'
 import { LOCALES, LOCALE_NAMES } from '@shared/i18n'
 import { useStrings } from '../../lib/i18n'
+import type { Catalog } from '@shared/i18n/catalogs'
 import type { IntegrationStatus, SettingView, SettingsSnapshot } from '@shared/types'
 
 /** The folders the user is allowed to move; the database stays with the app. */
@@ -24,54 +25,28 @@ type LibraryFolder = 'gptabs' | 'songs' | 'stems'
  * Kept as data rather than as markup so the screen is a loop instead of two
  * hundred lines of repeated JSX, and so adding a provider is one entry.
  */
-const FIELDS: Record<string, { label: string; hint?: string; placeholder?: string }> = {
-  spotifyClientId: {
-    label: 'Client ID',
-    hint: 'Crie um app em developer.spotify.com/dashboard. É o fluxo PKCE, então não existe client secret.'
-  },
-  spotifyRedirectUri: {
-    label: 'Redirect URI',
-    hint: 'Precisa estar registrado igualzinho nas configurações do seu app do Spotify.'
-  },
-  youtubeApiKey: {
-    label: 'Chave da API',
-    hint: 'console.cloud.google.com → ative a "YouTube Data API v3" → criar credencial. A cota grátis dá ~100 músicas por dia.'
-  },
-  ugUsername: {
-    label: 'Usuário ou e-mail',
-    hint: 'Opcional. A janela de download já guarda o login feito nela; isto só entra quando essa sessão expira.'
-  },
-  ugPassword: {
-    label: 'Senha',
-    hint: 'Guardada cifrada pelo sistema. Quem entra no Ultimate Guitar pelo Google não tem senha para pôr aqui: faça o login uma vez na própria janela.'
-  },
-  geminiApiKey: { label: 'Gemini — chave', hint: 'aistudio.google.com/apikey' },
-  geminiModel: { label: 'Gemini — modelo' },
-  openaiApiKey: { label: 'OpenAI — chave', hint: 'platform.openai.com/api-keys' },
-  openaiModel: { label: 'OpenAI — modelo' },
-  openaiBaseUrl: {
-    label: 'OpenAI — endereço',
-    hint: 'Dá para apontar para qualquer serviço compatível com a API da OpenAI.'
-  },
-  groqApiKey: { label: 'Groq — chave', hint: 'console.groq.com/keys' },
-  groqModel: { label: 'Groq — modelo' },
-  ollamaBaseUrl: {
-    label: 'Ollama — endereço',
-    hint: 'Modelos locais, sem chave e sem nada saindo da sua máquina. Instale em ollama.com.'
-  },
-  ollamaModel: { label: 'Ollama — modelo', placeholder: 'ex.: llama3.1:8b' },
-  labUrl: { label: 'Endereço do laboratório' },
-  demucsModel: {
-    label: 'Modelo do Demucs',
-    hint: 'htdemucs_6s separa em 6 faixas; htdemucs faz 4 com qualidade melhor.'
-  },
-  demucsSegment: {
-    label: 'Segmento',
-    hint: 'Fatia o áudio para caber na memória da GPU. Menor = menos VRAM.'
-  },
-  ffmpegPath: {
-    label: 'Caminho do FFmpeg',
-    hint: 'Vazio usa o que estiver no PATH. O ffprobe é derivado desse mesmo caminho.'
+function fieldsFor(
+  f: Catalog['settings']['fields']
+): Record<string, { label: string; hint?: string; placeholder?: string }> {
+  return {
+    spotifyClientId: { label: f.spotifyClientId, hint: f.spotifyClientIdHint },
+    spotifyRedirectUri: { label: f.spotifyRedirectUri, hint: f.spotifyRedirectUriHint },
+    youtubeApiKey: { label: f.youtubeApiKey, hint: f.youtubeApiKeyHint },
+    ugUsername: { label: f.ugUsername, hint: f.ugUsernameHint },
+    ugPassword: { label: f.ugPassword, hint: f.ugPasswordHint },
+    geminiApiKey: { label: f.geminiApiKey, hint: 'aistudio.google.com/apikey' },
+    geminiModel: { label: f.geminiModel },
+    openaiApiKey: { label: f.openaiApiKey, hint: 'platform.openai.com/api-keys' },
+    openaiModel: { label: f.openaiModel },
+    openaiBaseUrl: { label: f.openaiBaseUrl, hint: f.openaiBaseUrlHint },
+    groqApiKey: { label: f.groqApiKey, hint: 'console.groq.com/keys' },
+    groqModel: { label: f.groqModel },
+    ollamaBaseUrl: { label: f.ollamaBaseUrl, hint: f.ollamaBaseUrlHint },
+    ollamaModel: { label: f.ollamaModel, placeholder: f.ollamaModelPlaceholder },
+    labUrl: { label: f.labUrl },
+    demucsModel: { label: f.demucsModel, hint: f.demucsModelHint },
+    demucsSegment: { label: f.demucsSegment, hint: f.demucsSegmentHint },
+    ffmpegPath: { label: f.ffmpegPath, hint: f.ffmpegPathHint }
   }
 }
 
@@ -159,19 +134,19 @@ export function SettingsScreen(): ReactNode {
         const pct = progress.totalBytes
           ? ` ${Math.round((progress.receivedBytes / progress.totalBytes) * 100)}%`
           : ''
-        setFfmpeg(`Baixando${pct}`)
+        setFfmpeg(`${str.settings.ffmpegDownloading}${pct}`)
       } else if (progress.status === 'extracting') {
-        setFfmpeg('Instalando')
+        setFfmpeg(str.settings.ffmpegInstalling)
       }
     })
   }, [])
 
   const installFfmpeg = async (): Promise<void> => {
-    setFfmpeg('Baixando')
+    setFfmpeg(str.settings.ffmpegDownloading)
     const res = await api.tools.installFfmpeg()
     setFfmpeg(null)
     if (isError(res)) show(res.error, 'danger')
-    else show('FFmpeg instalado', 'ok')
+    else show(str.settings.ffmpegInstalled, 'ok')
     await refresh()
   }
   const [status, setStatus] = useState<IntegrationStatus | null>(null)
@@ -207,10 +182,10 @@ export function SettingsScreen(): ReactNode {
   const save = async (key: string, value: string): Promise<void> => {
     const res = await api.settings.set({ [key]: value })
     if (!res.ok) {
-      show(res.error ?? 'Não deu para salvar', 'danger')
+      show(res.error ?? str.settings.saveFailed, 'danger')
       return
     }
-    show('Salvo', 'ok')
+    show(str.settings.saved, 'ok')
     await refresh()
   }
 
@@ -222,7 +197,7 @@ export function SettingsScreen(): ReactNode {
     } catch (err) {
       setProbe((prev) => ({
         ...prev,
-        [provider]: { ok: false, detail: err instanceof Error ? err.message : 'Falhou' }
+        [provider]: { ok: false, detail: err instanceof Error ? err.message : str.settings.testFailed }
       }))
     } finally {
       setTesting(null)
@@ -232,14 +207,14 @@ export function SettingsScreen(): ReactNode {
 
   const connectSpotify = async (): Promise<void> => {
     setConnecting(true)
-    show('Abrindo o Spotify no seu navegador…')
+    show(str.settings.connecting)
     try {
       const res = await api.spotify.connect()
-      if (res.ok) show('Spotify conectado', 'ok')
-      else show(res.error ?? 'Falha ao conectar', 'danger')
+      if (res.ok) show(str.settings.connected, 'ok')
+      else show(res.error ?? str.settings.connectFailed, 'danger')
       await refresh()
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao conectar', 'danger')
+      show(err instanceof Error ? err.message : str.settings.connectFailed, 'danger')
     } finally {
       setConnecting(false)
     }
@@ -249,7 +224,7 @@ export function SettingsScreen(): ReactNode {
   const changeFolder = async (key: LibraryFolder): Promise<void> => {
     const picked = await api.shell.pickFolder()
     if (!picked) return
-    show('Pasta salva — reiniciando o GuitarLab…', 'ok')
+    show(str.settings.folderSaved, 'ok')
     await api.library.setPaths({ [key]: picked })
   }
 
@@ -263,6 +238,7 @@ export function SettingsScreen(): ReactNode {
 
   const noEncryption = snapshot.encryption.available ? undefined : snapshot.encryption.hint
 
+  const fields = fieldsFor(str.settings.fields)
   const field = (key: string): ReactNode => {
     const view = byKey(key)
     if (!view) return null
@@ -272,7 +248,7 @@ export function SettingsScreen(): ReactNode {
         view={view}
         disabled={noEncryption}
         onSave={(value) => save(key, value)}
-        {...FIELDS[key]}
+        {...fields[key]}
       />
     )
   }
@@ -280,23 +256,22 @@ export function SettingsScreen(): ReactNode {
   /* What is still missing, in the order it hurts. FFmpeg first: it is the only
      hard requirement, and without it audio import throws with no warning. */
   const todo = [
-    !status.ffmpeg.available && 'Instalar o FFmpeg e deixá-lo no PATH',
-    !status.llm.configured && 'Configurar um provedor de IA (ou rodar o Ollama local)',
-    !status.spotify.configured && 'Adicionar o Client ID do Spotify (opcional)',
-    !status.youtube.configured && 'Adicionar a chave do YouTube (opcional)'
+    !status.ffmpeg.available && str.settings.todoFfmpeg,
+    !status.llm.configured && str.settings.todoLlm,
+    !status.spotify.configured && str.settings.todoSpotify,
+    !status.youtube.configured && str.settings.todoYoutube
   ].filter(Boolean) as string[]
 
   return (
     <div className="scroll-area h-full px-6 pb-4">
-      <h1 className="mb-1 text-xl font-bold">Ajustes</h1>
+      <h1 className="mb-1 text-xl font-bold">{str.settings.title}</h1>
       <p className="text-txt-dim mb-5 text-sm">
-        Cole aqui as suas chaves — elas ficam criptografadas nesta máquina e nunca saem dela. Tudo
-        que estiver desligado apenas desabilita aquele recurso; o app continua funcionando.
+        {str.settings.intro}
       </p>
 
       {todo.length > 0 && (
         <NeuCard className="mb-5 p-4">
-          <div className="micro-label mb-2">Primeiros passos</div>
+          <div className="micro-label mb-2">{str.settings.firstSteps}</div>
           <ul className="space-y-1.5 text-xs">
             {todo.map((item) => (
               <li key={item} className="text-txt-dim flex items-start gap-2">
@@ -306,18 +281,16 @@ export function SettingsScreen(): ReactNode {
             ))}
           </ul>
           <p className="text-txt-micro mt-3 text-[11px] leading-snug">
-            Só o FFmpeg é obrigatório — sem ele a importação de áudio falha. O resto é opcional.
+            {str.settings.firstStepsHint}
           </p>
         </NeuCard>
       )}
 
       {!snapshot.encryption.available && (
         <NeuCard className="mb-5 p-4">
-          <div className="text-danger micro-label mb-1">Sem criptografia do sistema</div>
+          <div className="text-danger micro-label mb-1">{str.settings.noEncryption}</div>
           <p className="text-txt-dim text-xs leading-snug">
-            {snapshot.encryption.hint} As chaves de API não podem ser guardadas — preferimos não
-            gravar nada a gravar em texto puro. Você ainda pode usar o arquivo{' '}
-            <code className="font-mono">.env</code>, e o resto dos ajustes funciona normalmente.
+            {snapshot.encryption.hint} {str.settings.noEncryptionBody}
           </p>
         </NeuCard>
       )}
@@ -325,14 +298,14 @@ export function SettingsScreen(): ReactNode {
       <div className="mb-5 space-y-3">
         <Row
           icon={<IconWave width={20} height={20} className="text-txt-micro" />}
-          title="FFmpeg"
+          title={str.settings.groupFfmpeg}
           ok={status.ffmpeg.available}
-          detail={status.ffmpeg.version ?? 'não encontrado no PATH'}
-          hint="O único requisito externo: lê tags, mede loudness e gera a forma de onda. O app pode baixá-lo para você."
+          detail={status.ffmpeg.version ?? str.settings.ffmpegMissing}
+          hint={str.settings.ffmpegHint}
           action={
             status.ffmpeg.available ? undefined : (
               <NeuButton variant="accent" onClick={installFfmpeg} disabled={ffmpeg !== null}>
-                {ffmpeg ? ffmpeg : 'Baixar e instalar'}
+                {ffmpeg ? ffmpeg : str.settings.ffmpegInstall}
               </NeuButton>
             )
           }
@@ -340,10 +313,10 @@ export function SettingsScreen(): ReactNode {
 
         <Row
           icon={<IconSpotify width={20} height={20} className="text-txt-micro" />}
-          title="Spotify"
+          title={str.settings.groupSpotify}
           ok={status.spotify.connected}
           detail={status.spotify.detail}
-          hint="O login abre no seu navegador (PKCE, sem senha no app). Serve para metadados e para comandar o Spotify aberto via Connect."
+          hint={str.settings.spotifyHint}
           action={
             status.spotify.configured ? (
               status.spotify.connected ? (
@@ -351,14 +324,14 @@ export function SettingsScreen(): ReactNode {
                   onClick={async () => {
                     await api.spotify.disconnect()
                     await refresh()
-                    show('Desconectado')
+                    show(str.settings.disconnected)
                   }}
                 >
-                  Desconectar
+                  {str.settings.disconnect}
                 </NeuButton>
               ) : (
                 <NeuButton variant="accent" onClick={connectSpotify} disabled={connecting}>
-                  {connecting ? <Spinner size={14} /> : 'Conectar'}
+                  {connecting ? <Spinner size={14} /> : str.settings.connect}
                 </NeuButton>
               )
             ) : undefined
@@ -367,48 +340,48 @@ export function SettingsScreen(): ReactNode {
 
         <Row
           icon={<IconYoutube width={20} height={20} className="text-txt-micro" />}
-          title="YouTube"
+          title={str.settings.groupYoutube}
           ok={status.youtube.configured}
           detail={status.youtube.detail}
-          hint={`Cota de hoje: ${status.youtube.quotaUsedToday}/${status.youtube.quotaLimit} unidades. Cada busca custa 100, então dá ~100 músicas por dia.`}
+          hint={str.settings.youtubeQuota(status.youtube.quotaUsedToday, status.youtube.quotaLimit)}
         />
 
         <Row
           icon={<IconSparkle width={20} height={20} className="text-txt-micro" />}
-          title="IA"
+          title={str.settings.aiRow}
           ok={status.llm.configured}
           detail={status.llm.detail}
-          hint="O provedor principal é tentado primeiro; se falhar, o app cai para os da reserva, na ordem."
+          hint={str.settings.llmHint}
         />
 
         <Row
           icon={<IconLab width={20} height={20} className="text-txt-micro" />}
-          title="Laboratório de Áudio"
+          title={str.lab.title}
           ok={status.lab.reachable}
           detail={`${status.lab.url} — ${status.lab.detail}`}
           hint={
             status.lab.reachable
-              ? `GPU: ${status.lab.gpu ?? 'não informada'}`
-              : 'Instale e ligue na aba Laboratório. Só é necessário para stems e análise automática.'
+              ? str.settings.labGpu(status.lab.gpu ?? str.settings.labGpuUnknown)
+              : str.settings.labOffline
           }
         />
       </div>
 
       <div className="mb-5 space-y-3">
         <Group
-          title="Inteligência artificial"
-          subtitle="Planos de treino, análise de técnica e patches de timbre"
+          title={str.settings.groupAi}
+          subtitle={str.settings.groupAiSub}
           defaultOpen={!status.llm.configured}
         >
           <div className="py-3">
-            <div className="micro-label mb-2">Provedor principal</div>
+            <div className="micro-label mb-2">{str.settings.primaryProvider}</div>
             <NeuSelect
               options={PROVIDERS.map((p) => ({ value: p, label: p }))}
               value={byKey('llmProvider')?.value ?? 'gemini'}
               onChange={(v) => void save('llmProvider', v)}
             />
             <p className="text-txt-micro mt-1.5 text-[11px] leading-snug">
-              Se ele falhar, o app tenta os da reserva na ordem abaixo.
+              {str.settings.primaryProviderHint}
             </p>
           </div>
 
@@ -417,8 +390,8 @@ export function SettingsScreen(): ReactNode {
             return view ? (
               <SettingField
                 view={view}
-                label="Reserva"
-                hint="Separados por vírgula, tentados nessa ordem. Deixar o Ollama por último cobre o caso de tudo mais estar fora do ar."
+                label={str.settings.fallback}
+                hint={str.settings.fallbackHint}
                 onSave={(v) => save('llmFallbackProvider', v)}
               />
             ) : null
@@ -444,7 +417,7 @@ export function SettingsScreen(): ReactNode {
                     disabled={testing === provider}
                     onClick={() => void test(provider)}
                   >
-                    {testing === provider ? <Spinner size={11} /> : 'testar'}
+                    {testing === provider ? <Spinner size={11} /> : str.common.test}
                   </NeuButton>
                 </div>
               </div>
@@ -477,41 +450,41 @@ export function SettingsScreen(): ReactNode {
           ))}
         </Group>
 
-        <Group title="Spotify" subtitle="Metadados e controle do player aberto">
+        <Group title={str.settings.groupSpotify} subtitle={str.settings.groupSpotifySub}>
           {field('spotifyClientId')}
           {field('spotifyRedirectUri')}
         </Group>
 
-        <Group title="YouTube" subtitle="Busca de aulas, backing tracks e playthroughs">
+        <Group title={str.settings.groupYoutube} subtitle={str.settings.groupYoutubeSub}>
           {field('youtubeApiKey')}
         </Group>
 
-        <Group title="Ultimate Guitar" subtitle="Login para baixar tablaturas Guitar Pro sozinho">
+        <Group title="Ultimate Guitar" subtitle={str.settings.groupUgSub}>
           {field('ugUsername')}
           {field('ugPassword')}
         </Group>
 
-        <Group title="Laboratório de áudio" subtitle="Separação de stems e análise automática">
+        <Group title={str.settings.groupLab} subtitle={str.settings.groupLabSub}>
           {field('labUrl')}
           {field('demucsModel')}
           {field('demucsSegment')}
         </Group>
 
-        <Group title="FFmpeg">{field('ffmpegPath')}</Group>
+        <Group title={str.settings.groupFfmpeg}>{field('ffmpegPath')}</Group>
       </div>
 
       <NeuCard className="mb-5 p-4">
-        <div className="micro-label mb-3">Idioma</div>
+        <div className="micro-label mb-3">{str.settings.language}</div>
         <NeuSelect
           options={[
-            { value: 'auto', label: `Automático (${LOCALE_NAMES[snapshot.locale as never] ?? snapshot.locale})` },
+            { value: 'auto', label: str.settings.languageAuto(LOCALE_NAMES[snapshot.locale as never] ?? snapshot.locale) },
             ...LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))
           ]}
           value={byKey('locale')?.value || 'auto'}
           onChange={(v) => void save('locale', v)}
         />
         <p className="text-txt-micro mt-2 text-[11px] leading-snug">
-          Automático segue o idioma do sistema operacional.
+          {str.settings.languageHint}
         </p>
       </NeuCard>
 
@@ -546,14 +519,14 @@ export function SettingsScreen(): ReactNode {
 
       {paths && (
         <NeuCard className="p-4">
-          <div className="micro-label mb-3">Pastas</div>
+          <div className="micro-label mb-3">{str.settings.folders}</div>
           <div className="space-y-2 text-xs">
             {(
               [
-                ['Guitar Pro', paths.gptabs, 'gptabs'],
-                ['Áudio', paths.songs, 'songs'],
-                ['Stems', paths.stems, 'stems'],
-                ['Banco de dados', paths.db, null]
+                [str.settings.folderGuitarPro, paths.gptabs, 'gptabs'],
+                [str.settings.folderAudio, paths.songs, 'songs'],
+                [str.settings.folderStems, paths.stems, 'stems'],
+                [str.settings.folderDb, paths.db, null]
               ] as Array<[string, string, LibraryFolder | null]>
             ).map(([label, p, key]) => (
               <div key={label} className="flex items-center gap-3">
@@ -570,16 +543,14 @@ export function SettingsScreen(): ReactNode {
                     className="!px-2.5 !py-1 !text-[10px]"
                     onClick={() => void changeFolder(key)}
                   >
-                    alterar
+                    {str.common.change}
                   </NeuButton>
                 )}
               </div>
             ))}
           </div>
           <p className="text-txt-micro mt-3 text-[11px] leading-snug">
-            Trocar uma pasta reinicia o GuitarLab — os caminhos são lidos uma vez, na abertura.
-            Chaves, modelos e endereços não reiniciam nada. As músicas já importadas continuam
-            apontando para os arquivos onde estão.
+            {str.settings.foldersHint}
           </p>
         </NeuCard>
       )}

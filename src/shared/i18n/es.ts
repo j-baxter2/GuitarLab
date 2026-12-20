@@ -186,6 +186,15 @@ export const es: Catalog = {
     labOffline:
       'Instálalo y enciéndelo en la pestaña Laboratorio. Solo hace falta para las pistas y el análisis automático.',
 
+    groupUgSub: 'Inicio de sesión para descargar tablaturas de Guitar Pro automáticamente',
+    aiRow: 'IA',
+    testFailed: 'Falló',
+    fieldSave: 'guardar',
+    ffmpegInstall: 'Descargar e instalar',
+    ffmpegDownloading: 'Descargando',
+    ffmpegInstalling: 'Instalando',
+    ffmpegInstalled: 'FFmpeg instalado',
+
     fields: {
       spotifyClientId: 'Client ID',
       spotifyClientIdHint:
@@ -213,6 +222,13 @@ export const es: Catalog = {
       demucsModelHint: 'htdemucs_6s separa en 6 pistas; htdemucs hace 4 con mejor calidad.',
       demucsSegment: 'Segmento',
       demucsSegmentHint: 'Trocea el audio para que quepa en la memoria de la GPU. Menor = menos VRAM.',
+      ugUsername: 'Usuario o correo',
+      ugUsernameHint:
+        'Opcional. La ventana de descarga ya guarda la sesión iniciada en ella; esto solo se usa cuando esa sesión caduca.',
+      ugPassword: 'Contraseña',
+      ugPasswordHint:
+        'Guardada cifrada por el sistema. Si entras a Ultimate Guitar con Google no tienes contraseña para poner aquí: inicia sesión una vez en la propia ventana.',
+      ollamaModelPlaceholder: 'ej.: llama3.1:8b',
       ffmpegPath: 'Ruta de FFmpeg',
       ffmpegPathHint: 'Vacío usa lo que haya en el PATH. ffprobe se deriva de esa misma ruta.'
     }

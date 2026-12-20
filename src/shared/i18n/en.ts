@@ -185,6 +185,15 @@ export const en: Catalog = {
     labGpuUnknown: 'not reported',
     labOffline: 'Install and start it in the Lab tab. Only needed for stems and automatic analysis.',
 
+    groupUgSub: 'Sign-in for downloading Guitar Pro tabs automatically',
+    aiRow: 'AI',
+    testFailed: 'Failed',
+    fieldSave: 'save',
+    ffmpegInstall: 'Download and install',
+    ffmpegDownloading: 'Downloading',
+    ffmpegInstalling: 'Installing',
+    ffmpegInstalled: 'FFmpeg installed',
+
     fields: {
       spotifyClientId: 'Client ID',
       spotifyClientIdHint:
@@ -212,6 +221,13 @@ export const en: Catalog = {
       demucsModelHint: 'htdemucs_6s gives 6 stems; htdemucs gives 4 at better quality.',
       demucsSegment: 'Segment',
       demucsSegmentHint: 'Chunks the audio to fit in GPU memory. Smaller = less VRAM.',
+      ugUsername: 'Username or email',
+      ugUsernameHint:
+        'Optional. The download window already keeps the login made in it; this is only used when that session expires.',
+      ugPassword: 'Password',
+      ugPasswordHint:
+        'Stored encrypted by the system. If you sign in to Ultimate Guitar with Google there is no password to put here: log in once in the window itself.',
+      ollamaModelPlaceholder: 'e.g. llama3.1:8b',
       ffmpegPath: 'FFmpeg path',
       ffmpegPathHint: 'Empty uses whatever is on your PATH. ffprobe is derived from the same path.'
     }

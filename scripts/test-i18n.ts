@@ -140,6 +140,10 @@ const SAME_ON_PURPOSE = new Set([
   'labels.instrument.guitar',
   'settings.groupLab',
   'settings.disconnect',
+  // settings: "IA", "Instalando" and "FFmpeg instalado" are the Spanish too
+  'settings.aiRow',
+  'settings.ffmpegInstalling',
+  'settings.ffmpegInstalled',
 
   /*
    * Field labels in the "add by hand" form. Checked one by one: these are the

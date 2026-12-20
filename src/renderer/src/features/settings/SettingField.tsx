@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NeuButton, NeuInput, Spinner, cx } from '../../components/ui'
 import type { SettingSource, SettingView } from '@shared/types'
+import { useStrings } from '../../lib/i18n'
 
 /**
  * One configurable setting, with where its value is coming from.
@@ -11,13 +12,6 @@ import type { SettingSource, SettingView } from '@shared/types'
  * filled, and nothing changes because a shell variable outranks it. Showing the
  * source turns that into something a person can see.
  */
-
-const SOURCE_LABEL: Record<SettingSource, string> = {
-  env: 'variável de ambiente',
-  user: 'salvo por você',
-  dotenv: 'do arquivo .env',
-  default: 'padrão'
-}
 
 /** Only 'env' is a surprise worth flagging; the others are expected. */
 const SOURCE_TONE: Record<SettingSource, string> = {
@@ -43,6 +37,7 @@ export function SettingField({
   disabled?: string
   onSave: (value: string) => Promise<void>
 }): ReactNode {
+  const str = useStrings()
   const [draft, setDraft] = useState(view.value)
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -76,9 +71,11 @@ export function SettingField({
       <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="micro-label">{label}</span>
         <span className={cx('text-[10px]', SOURCE_TONE[view.source])}>
-          {view.source === 'default' && !view.present ? 'não configurado' : SOURCE_LABEL[view.source]}
+          {view.source === 'default' && !view.present
+            ? str.settings.notConfigured
+            : str.settings.source[view.source]}
         </span>
-        {stored && <span className="text-ok text-[10px]">chave guardada</span>}
+        {stored && <span className="text-ok text-[10px]">{str.settings.keyStored}</span>}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -89,7 +86,7 @@ export function SettingField({
             spellCheck={false}
             autoComplete="off"
             disabled={Boolean(disabled) && view.secret}
-            placeholder={stored ? '•••••••• (deixe vazio para manter)' : placeholder}
+            placeholder={stored ? str.settings.keepPlaceholder : placeholder}
             onChange={(e) => {
               setDraft(e.target.value)
               setDirty(true)
@@ -102,7 +99,7 @@ export function SettingField({
 
         {view.secret && draft && (
           <NeuButton className="!px-2.5 !py-1 !text-[10px]" onClick={() => setReveal((v) => !v)}>
-            {reveal ? 'ocultar' : 'ver'}
+            {reveal ? str.common.hide : str.common.show}
           </NeuButton>
         )}
 
@@ -112,7 +109,7 @@ export function SettingField({
           disabled={!dirty || saving || (Boolean(disabled) && view.secret)}
           onClick={() => void save()}
         >
-          {saving ? <Spinner size={12} /> : 'salvar'}
+          {saving ? <Spinner size={12} /> : str.settings.fieldSave}
         </NeuButton>
       </div>
 
@@ -124,8 +121,7 @@ export function SettingField({
 
       {view.source === 'env' && (
         <p className="text-warn mt-1.5 text-[11px] leading-snug">
-          Uma variável de ambiente está definindo esse valor e tem prioridade sobre o que você
-          salvar aqui. Remova-a do ambiente para usar este campo.
+          {str.settings.envWarning}
         </p>
       )}
     </div>
