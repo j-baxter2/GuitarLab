@@ -667,6 +667,33 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  song: {
+    /** The automatic chord chart (ChordMap). */
+    chords: {
+      title: 'Cifra automática',
+      cellTitle: (start: string, seconds: string, percent: string) =>
+        `${start} · ${seconds}s · confiança ${percent}%`,
+      intro:
+        'O laboratório escuta o áudio e escreve os acordes na linha do tempo — batida por batida, como o Chordify. Precisa do laboratório ligado.',
+      noAudio:
+        'Essa música ainda não tem áudio local. Baixe a faixa pelo botão WAV no setlist ou coloque o arquivo em songs/ e importe — a detecção escuta a gravação.',
+      detect: 'Detectar acordes',
+      detecting: 'Analisando…',
+      failed: 'A análise falhou',
+      requestFailed: 'Falha ao pedir a análise',
+      keyConfidence: 'Quanta certeza o detector tem do tom',
+      down: 'Descer meio tom',
+      up: 'Subir meio tom',
+      semitones: (n: number) => `${n > 0 ? `+${n}` : n} semi`,
+      redo: 'refazer',
+      clear: 'apagar',
+      play: 'Tocar',
+      pause: 'Pausar',
+      songChords: 'Acordes da música',
+      footer: (n: number) =>
+        `${n} blocos detectados no áudio. A barrinha embaixo de cada acorde é a confiança — vermelha quer dizer que o trecho é ambíguo (distorção pesada, palm mute) e vale conferir de ouvido. Clique num acorde para pular pra ele.`
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

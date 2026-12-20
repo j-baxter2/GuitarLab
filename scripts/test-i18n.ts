@@ -173,6 +173,10 @@ const SAME_ON_PURPOSE = new Set([
   'support.sponsor',
   'support.kofi',
 
+  /* The chord chart. "Detectar acordes" and "Pausar" are the Spanish too. */
+  'song.chords.detect',
+  'song.chords.pause',
+
   /*
    * The audio lab. "FFmpeg" is a proper noun in every language; the rest are
    * words Portuguese and Spanish spell identically — checked one at a time,

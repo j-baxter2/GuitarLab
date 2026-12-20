@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { NeuCard, NeuButton, Badge, Spinner, EmptyState, cx } from '../../components/ui'
 import { IconChords, IconPlay, IconPause, IconLab } from '../../components/ui/icons'
 import { api, isError, formatDuration } from '../../lib/api'
+import { useStrings } from '../../lib/i18n'
 import type { ChordMapView, ChordSpan, MediaAssetView, SongView } from '@shared/types'
 import { transposeChord, spanAt, distinctChords, mergeChordSpans, NO_CHORD } from '@shared/chords'
 import { ChordHud } from '../practice/ChordHud'
@@ -28,14 +29,17 @@ function ChordCell({
   semitones: number
   onSeek: () => void
 }): ReactNode {
+  const str = useStrings()
   const silent = span.label === NO_CHORD
   const seconds = (span.endMs - span.startMs) / 1000
   return (
     <button
       onClick={onSeek}
-      title={`${formatDuration(span.startMs)} · ${seconds.toFixed(1)}s · confiança ${(
-        span.confidence * 100
-      ).toFixed(0)}%`}
+      title={str.song.chords.cellTitle(
+        formatDuration(span.startMs),
+        seconds.toFixed(1),
+        (span.confidence * 100).toFixed(0)
+      )}
       style={{ flexGrow: Math.max(1, Math.round(seconds * 2)), flexBasis: 62 }}
       className={cx(
         'h-14 rounded-[12px] px-2 text-sm font-bold transition-all',
@@ -65,6 +69,7 @@ export function ChordMap({
   media: MediaAssetView[]
   onKeyDetected?: () => void
 }): ReactNode {
+  const str = useStrings()
   const [map, setMap] = useState<ChordMapView | null>(null)
   const [loading, setLoading] = useState(true)
   const [detecting, setDetecting] = useState(false)
@@ -114,10 +119,10 @@ export function ChordMap({
       }
       if (mine.status === 'error') {
         setDetecting(false)
-        setError(mine.error ?? 'A análise falhou')
+        setError(mine.error ?? str.song.chords.failed)
       }
     })
-  }, [song.id, load, onKeyDetected])
+  }, [song.id, load, onKeyDetected, str])
 
   /** Follow playback with rAF — `timeupdate` only fires ~4x a second. */
   useEffect(() => {
@@ -143,7 +148,7 @@ export function ChordMap({
         setDetecting(false)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao pedir a análise')
+      setError(err instanceof Error ? err.message : str.song.chords.requestFailed)
       setDetecting(false)
     }
   }
@@ -173,20 +178,18 @@ export function ChordMap({
       <NeuCard className="p-4">
         <EmptyState
           icon={<IconChords width={24} height={24} />}
-          title="Cifra automática"
+          title={str.song.chords.title}
           description={
             error ??
             (audio
-              ? 'O laboratório escuta o áudio e escreve os acordes na linha do tempo — batida ' +
-                'por batida, como o Chordify. Precisa do laboratório ligado.'
-              : 'Essa música ainda não tem áudio local. Baixe a faixa pelo botão WAV no setlist ' +
-                'ou coloque o arquivo em songs/ e importe — a detecção escuta a gravação.')
+              ? str.song.chords.intro
+              : str.song.chords.noAudio)
           }
           action={
             <NeuButton variant="accent" onClick={detect} disabled={detecting || !audio}>
               <span className="flex items-center gap-2">
                 {detecting ? <Spinner size={14} /> : <IconLab width={15} height={15} />}
-                {detecting ? 'Analisando…' : 'Detectar acordes'}
+                {detecting ? str.song.chords.detecting : str.song.chords.detect}
               </span>
             </NeuButton>
           }
@@ -202,10 +205,10 @@ export function ChordMap({
     <NeuCard className="p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="micro-label">Cifra automática</div>
+          <div className="micro-label">{str.song.chords.title}</div>
           {map.key && <Badge tone="info">{transposeChord(map.key, semitones)}</Badge>}
           {map.bpm && <Badge>{Math.round(map.bpm)} bpm</Badge>}
-          <Badge title="Quanta certeza o detector tem do tom">
+          <Badge title={str.song.chords.keyConfidence}>
             {(map.confidence * 100).toFixed(0)}%
           </Badge>
         </div>
@@ -215,26 +218,26 @@ export function ChordMap({
             <button
               onClick={() => setSemitones((v) => v - 1)}
               className="gradient-text grid h-6 w-6 place-items-center rounded-[8px] text-base font-bold"
-              title="Descer meio tom"
+              title={str.song.chords.down}
             >
               −
             </button>
             <span className="w-14 text-center text-[11px] font-semibold tabular-nums">
-              {semitones > 0 ? `+${semitones}` : semitones} semi
+              {str.song.chords.semitones(semitones)}
             </span>
             <button
               onClick={() => setSemitones((v) => v + 1)}
               className="gradient-text grid h-6 w-6 place-items-center rounded-[8px] text-base font-bold"
-              title="Subir meio tom"
+              title={str.song.chords.up}
             >
               +
             </button>
           </div>
           <NeuButton className="!px-3 !py-1.5 !text-[11px]" onClick={detect} disabled={detecting}>
-            {detecting ? <Spinner size={12} /> : 'refazer'}
+            {detecting ? <Spinner size={12} /> : str.song.chords.redo}
           </NeuButton>
           <NeuButton className="!px-3 !py-1.5 !text-[11px]" onClick={clear}>
-            apagar
+            {str.song.chords.clear}
           </NeuButton>
         </div>
       </div>
@@ -249,7 +252,7 @@ export function ChordMap({
               else el.pause()
             }}
             className="neu-press text-accent-2 grid h-11 w-11 shrink-0 place-items-center rounded-[14px]"
-            title={playing ? 'Pausar' : 'Tocar'}
+            title={playing ? str.song.chords.pause : str.song.chords.play}
           >
             {playing ? <IconPause width={17} height={17} /> : <IconPlay width={17} height={17} />}
           </button>
@@ -292,7 +295,7 @@ export function ChordMap({
 
       {distinct.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-1.5">
-          <span className="micro-label mr-1">Acordes da música</span>
+          <span className="micro-label mr-1">{str.song.chords.songChords}</span>
           {distinct.map((c) => (
             <Badge key={c} tone="accent">
               {c}
@@ -316,9 +319,7 @@ export function ChordMap({
       </div>
 
       <p className="text-txt-micro mt-3 text-[11px] leading-snug">
-        {map.spans.length} blocos detectados no áudio. A barrinha embaixo de cada acorde é a
-        confiança — vermelha quer dizer que o trecho é ambíguo (distorção pesada, palm mute) e vale
-        conferir de ouvido. Clique num acorde para pular pra ele.
+        {str.song.chords.footer(map.spans.length)}
       </p>
 
       {error && <div className="text-danger mt-2 text-[11px]">{error}</div>}

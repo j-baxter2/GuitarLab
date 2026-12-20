@@ -628,6 +628,32 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  song: {
+    chords: {
+      title: 'Acordes automáticos',
+      cellTitle: (start: string, seconds: string, percent: string) =>
+        `${start} · ${seconds}s · confianza ${percent}%`,
+      intro:
+        'El laboratorio escucha el audio y escribe los acordes en la línea de tiempo — tiempo por tiempo, como Chordify. Necesita el laboratorio encendido.',
+      noAudio:
+        'Esta canción todavía no tiene audio local. Descarga la pista con el botón WAV en el setlist o pon el archivo en songs/ e impórtalo — la detección escucha la grabación.',
+      detect: 'Detectar acordes',
+      detecting: 'Analizando…',
+      failed: 'El análisis falló',
+      requestFailed: 'No se pudo pedir el análisis',
+      keyConfidence: 'Qué tan seguro está el detector de la tonalidad',
+      down: 'Bajar medio tono',
+      up: 'Subir medio tono',
+      semitones: (n: number) => `${n > 0 ? `+${n}` : n} semi`,
+      redo: 'rehacer',
+      clear: 'borrar',
+      play: 'Reproducir',
+      pause: 'Pausar',
+      songChords: 'Acordes de la canción',
+      footer: (n: number) =>
+        `${n} ${plural(n, 'bloque detectado', 'bloques detectados')} en el audio. La barrita bajo cada acorde es la confianza — roja quiere decir que el pasaje es ambiguo (distorsión fuerte, palm mute) y conviene comprobarlo de oído. Haz clic en un acorde para saltar a él.`
+    }
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',

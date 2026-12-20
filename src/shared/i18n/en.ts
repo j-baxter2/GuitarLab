@@ -624,6 +624,32 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  song: {
+    chords: {
+      title: 'Auto chords',
+      cellTitle: (start: string, seconds: string, percent: string) =>
+        `${start} · ${seconds}s · confidence ${percent}%`,
+      intro:
+        'The lab listens to the audio and writes the chords along the timeline — beat by beat, like Chordify. Needs the lab running.',
+      noAudio:
+        'This song has no local audio yet. Download the track with the WAV button in the setlist, or put the file in songs/ and import it — detection listens to the recording.',
+      detect: 'Detect chords',
+      detecting: 'Analyzing…',
+      failed: 'The analysis failed',
+      requestFailed: 'Could not request the analysis',
+      keyConfidence: 'How sure the detector is of the key',
+      down: 'Down a half step',
+      up: 'Up a half step',
+      semitones: (n: number) => `${n > 0 ? `+${n}` : n} semi`,
+      redo: 'redo',
+      clear: 'delete',
+      play: 'Play',
+      pause: 'Pause',
+      songChords: 'Chords in this song',
+      footer: (n: number) =>
+        `${n} ${plural(n, 'block', 'blocks')} detected in the audio. The bar under each chord is the confidence — red means the passage is ambiguous (heavy distortion, palm mute) and worth checking by ear. Click a chord to jump to it.`
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',
