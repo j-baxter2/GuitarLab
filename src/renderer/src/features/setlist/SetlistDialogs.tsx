@@ -67,7 +67,7 @@ export function Modal({
 export function ConfirmDialog({
   title,
   message,
-  confirmLabel = 'Excluir',
+  confirmLabel,
   onConfirm,
   onClose
 }: {
@@ -77,13 +77,14 @@ export function ConfirmDialog({
   onConfirm: () => void | Promise<void>
   onClose: () => void
 }): ReactNode {
+  const str = useStrings()
   const [busy, setBusy] = useState(false)
   return (
     <Modal title={title} onClose={onClose}>
       <div className="text-txt-dim space-y-4 text-sm">
         <div>{message}</div>
         <div className="flex justify-end gap-2">
-          <NeuButton onClick={onClose}>Cancelar</NeuButton>
+          <NeuButton onClick={onClose}>{str.common.cancel}</NeuButton>
           <NeuButton
             variant="danger"
             disabled={busy}
@@ -97,7 +98,7 @@ export function ConfirmDialog({
               }
             }}
           >
-            {busy ? <Spinner size={14} /> : confirmLabel}
+            {busy ? <Spinner size={14} /> : (confirmLabel ?? str.common.delete)}
           </NeuButton>
         </div>
       </div>
@@ -631,6 +632,8 @@ export function AddToSetlistDialog({
   onCreate: (name: string, band: string | null) => Promise<SetlistView | null>
   onClose: () => void
 }): ReactNode {
+  const str = useStrings()
+  const t = str.setlist.addTo
   const [busy, setBusy] = useState(false)
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState('')
@@ -639,7 +642,7 @@ export function AddToSetlistDialog({
   // group by band so picking the right set is a two-level choice, not a long list
   const byBand = new Map<string, SetlistView[]>()
   for (const l of setlists) {
-    const key = l.band?.trim() || 'Sem banda'
+    const key = l.band?.trim() || t.noBand
     if (!byBand.has(key)) byBand.set(key, [])
     byBand.get(key)?.push(l)
   }
@@ -669,7 +672,7 @@ export function AddToSetlistDialog({
   }
 
   return (
-    <Modal title={`Adicionar "${song.title}"`} onClose={onClose}>
+    <Modal title={t.title(song.title)} onClose={onClose}>
       <div className="scroll-area ring-room min-h-0 flex-1 space-y-4">
         {[...byBand.entries()].map(([band, lists]) => (
           <div key={band}>
@@ -683,8 +686,8 @@ export function AddToSetlistDialog({
                   className="neu-press flex w-full items-center gap-2 rounded-[14px] px-3.5 py-2.5 text-left disabled:opacity-50"
                 >
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{l.name}</span>
-                  <Badge>{l.songCount} músicas</Badge>
-                  {l.isActive && <Badge tone="accent">ativo</Badge>}
+                  <Badge>{str.units.songs(l.songCount)}</Badge>
+                  {l.isActive && <Badge tone="accent">{t.active}</Badge>}
                 </button>
               ))}
             </div>
@@ -693,33 +696,33 @@ export function AddToSetlistDialog({
 
         {setlists.length === 0 && !creating && (
           <p className="text-txt-micro text-[11px]">
-            Nenhum setlist ainda — crie o primeiro e diga de qual banda ele é.
+            {t.none}
           </p>
         )}
 
         {creating ? (
           <div className="neu-inset space-y-2.5 rounded-[16px] p-3.5">
             <NeuInput
-              label="Nome do setlist"
-              placeholder="ex.: Show do Sesc"
+              label={str.manual.setlistName}
+              placeholder={str.manual.setlistNamePlaceholder}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
             />
             <NeuInput
-              label="Banda"
-              placeholder="ex.: Cover Metallica"
+              label={str.manual.band}
+              placeholder={str.manual.bandPlaceholder}
               value={newBand}
               onChange={(e) => setNewBand(e.target.value)}
             />
             <div className="flex gap-2">
               <NeuButton variant="accent" onClick={create} disabled={busy || !newName.trim()}>
-                {busy ? <Spinner size={14} /> : 'Criar e adicionar'}
+                {busy ? <Spinner size={14} /> : t.createAndAdd}
               </NeuButton>
-              <NeuButton onClick={() => setCreating(false)}>Cancelar</NeuButton>
+              <NeuButton onClick={() => setCreating(false)}>{str.common.cancel}</NeuButton>
             </div>
           </div>
         ) : (
-          <NeuButton onClick={() => setCreating(true)}>+ novo setlist</NeuButton>
+          <NeuButton onClick={() => setCreating(true)}>{t.newSetlist}</NeuButton>
         )}
       </div>
     </Modal>
@@ -737,6 +740,8 @@ export function ImportPlaylistDialog({
   onDone: (report: PlaylistImportView) => void
   onClose: () => void
 }): ReactNode {
+  const str = useStrings()
+  const t = str.setlist.spotify
   const [playlists, setPlaylists] = useState<SpotifyPlaylistView[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<SpotifyPlaylistView | null>(null)
@@ -752,7 +757,7 @@ export function ImportPlaylistDialog({
         if (isError(res)) setError(res.error)
         else setPlaylists(res)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Falha ao ler as playlists')
+        setError(err instanceof Error ? err.message : t.readFailed)
       }
     })()
   }, [])
@@ -772,7 +777,7 @@ export function ImportPlaylistDialog({
         onClose()
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao importar')
+      setError(err instanceof Error ? err.message : t.importFailed)
     } finally {
       setImporting(false)
     }
@@ -783,7 +788,7 @@ export function ImportPlaylistDialog({
   )
 
   return (
-    <Modal title="Importar playlist do Spotify" onClose={onClose} wide>
+    <Modal title={t.title} onClose={onClose} wide>
       {error && (
         <div className="neu-inset text-danger mb-3 rounded-[14px] p-3 text-[12px]">
           {error}
@@ -798,10 +803,10 @@ export function ImportPlaylistDialog({
                     const list = await api.spotify.playlists()
                     if (isError(list)) setError(list.error)
                     else setPlaylists(list)
-                  } else setError(res.error ?? 'Falha ao conectar')
+                  } else setError(res.error ?? str.settings.connectFailed)
                 }}
               >
-                Conectar o Spotify
+                {t.connect}
               </NeuButton>
             </div>
           )}
@@ -820,7 +825,7 @@ export function ImportPlaylistDialog({
             <>
               <div className="mb-3">
                 <NeuInput
-                  placeholder="Filtrar playlists…"
+                  placeholder={t.filter}
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
                 />
@@ -850,12 +855,12 @@ export function ImportPlaylistDialog({
                       <span className="block truncate text-sm font-semibold">{p.name}</span>
                       <span className="text-txt-micro block truncate text-[11px]">{p.owner}</span>
                     </span>
-                    <Badge>{p.trackCount} faixas</Badge>
+                    <Badge>{str.units.tracks(p.trackCount)}</Badge>
                   </button>
                 ))}
                 {visible.length === 0 && (
                   <p className="text-txt-micro py-6 text-center text-[11px]">
-                    Nenhuma playlist encontrada.
+                    {t.none}
                   </p>
                 )}
               </div>
@@ -866,26 +871,26 @@ export function ImportPlaylistDialog({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{selected.name}</span>
                   <span className="text-txt-micro text-[11px]">
-                    {selected.trackCount} faixas
+                    {str.units.tracks(selected.trackCount)}
                   </span>
                 </span>
                 <NeuButton
                   className="!px-3 !py-1.5 !text-[11px]"
                   onClick={() => setSelected(null)}
                 >
-                  trocar
+                  {t.change}
                 </NeuButton>
               </div>
 
               <NeuInput
-                label="Nome do setlist"
+                label={str.manual.setlistName}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
               <div>
                 <NeuInput
-                  label="Banda"
-                  placeholder="ex.: Cover Metallica"
+                  label={str.manual.band}
+                  placeholder={str.manual.bandPlaceholder}
                   value={band}
                   onChange={(e) => setBand(e.target.value)}
                 />
@@ -908,15 +913,14 @@ export function ImportPlaylistDialog({
               </div>
 
               <p className="text-txt-micro text-[11px]">
-                As faixas que já existem na sua biblioteca são reaproveitadas — só as novas viram
-                músicas novas. Importar de novo a mesma playlist <b>atualiza o setlist que ela já
-                criou</b>: entra o que surgiu, sai o que você tirou lá no Spotify.
+                {t.note.start} <b>{t.note.bold}</b>
+                {t.note.end}
               </p>
 
               <NeuButton variant="accent" onClick={runImport} disabled={importing}>
                 <span className="flex items-center gap-2">
                   {importing ? <Spinner size={14} /> : <IconSpotify width={15} height={15} />}
-                  {importing ? 'Importando…' : 'Importar como setlist'}
+                  {importing ? t.importing : t.importAs}
                 </span>
               </NeuButton>
             </div>

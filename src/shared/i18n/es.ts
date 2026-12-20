@@ -266,6 +266,31 @@ export const es: Catalog = {
   },
 
   setlist: {
+    addTo: {
+      title: (song: string) => `Añadir "${song}"`,
+      noBand: 'Sin banda',
+      active: 'activo',
+      none: 'Todavía no hay setlists — crea el primero y di de qué banda es.',
+      createAndAdd: 'Crear y añadir',
+      newSetlist: '+ nuevo setlist'
+    },
+    spotify: {
+      title: 'Importar playlist de Spotify',
+      readFailed: 'No se pudieron leer las playlists',
+      importFailed: 'No se pudo importar',
+      connect: 'Conectar Spotify',
+      filter: 'Filtrar playlists…',
+      none: 'No se encontró ninguna playlist.',
+      change: 'cambiar',
+      note: {
+        start:
+          'Las pistas que ya están en tu biblioteca se reutilizan — solo las nuevas se vuelven canciones nuevas. Importar otra vez la misma playlist',
+        bold: 'actualiza el setlist que ya creó',
+        end: ': entra lo que apareció, sale lo que quitaste en Spotify.'
+      },
+      importing: 'Importando…',
+      importAs: 'Importar como setlist'
+    },
     library: 'Biblioteca',
     noSongs: 'Todavía no hay canciones',
     noSongsBody:

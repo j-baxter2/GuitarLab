@@ -290,6 +290,34 @@ export const ptBR = {
   },
 
   setlist: {
+    /** Picking a band's setlist for a song (AddToSetlistDialog). */
+    addTo: {
+      title: (song: string) => `Adicionar "${song}"`,
+      noBand: 'Sem banda',
+      active: 'ativo',
+      none: 'Nenhum setlist ainda — crie o primeiro e diga de qual banda ele é.',
+      createAndAdd: 'Criar e adicionar',
+      newSetlist: '+ novo setlist'
+    },
+    /** ImportPlaylistDialog. */
+    spotify: {
+      title: 'Importar playlist do Spotify',
+      readFailed: 'Falha ao ler as playlists',
+      importFailed: 'Falha ao importar',
+      connect: 'Conectar o Spotify',
+      filter: 'Filtrar playlists…',
+      none: 'Nenhuma playlist encontrada.',
+      change: 'trocar',
+      /** Around the bold part, which is its own entry. */
+      note: {
+        start:
+          'As faixas que já existem na sua biblioteca são reaproveitadas — só as novas viram músicas novas. Importar de novo a mesma playlist',
+        bold: 'atualiza o setlist que ela já criou',
+        end: ': entra o que surgiu, sai o que você tirou lá no Spotify.'
+      },
+      importing: 'Importando…',
+      importAs: 'Importar como setlist'
+    },
     library: 'Biblioteca',
     noSongs: 'Nenhuma música ainda',
     noSongsBody:

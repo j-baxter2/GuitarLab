@@ -168,6 +168,10 @@ const SAME_ON_PURPOSE = new Set([
   'settings.disconnected',
   'settings.connected',
   'setlist.library',
+  // the Spotify import dialog, checked one by one
+  'setlist.spotify.filter',
+  'setlist.spotify.importing',
+  'setlist.spotify.importAs',
 
   /* Platform names. Nobody translates "Ko-fi". */
   'support.sponsor',
