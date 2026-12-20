@@ -667,6 +667,47 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  progress: {
+    subtitle: 'O que treinar hoje e como você está evoluindo',
+    stats: {
+      songs: 'músicas',
+      sessions: 'sessões',
+      practiced: 'praticadas',
+      streak: 'dias seguidos'
+    },
+    today: 'Fila de hoje',
+    queueSummary: (items: number, minutes: number) => `${items} itens · ${minutes} min planejados`,
+    hours: (n: number) => `${n} ${plural(n, 'hora', 'horas')}`,
+    addSong: 'Adicionar música',
+    clearPinned: (n: number) => `Limpar fixadas (${n})`,
+    clearPinnedTitle: 'Tira todas as músicas que você adicionou à mão',
+    cleared: 'Fila limpa',
+    aiPlan: 'Plano com IA',
+    planFailed: 'Falha ao gerar o plano',
+    suggestedPlan: 'Plano sugerido',
+    emptyTitle: 'Fila vazia',
+    emptyBody:
+      'A fila se monta sozinha a partir do que está atrasado e do que tem show chegando. Para escolher você mesmo, use “Adicionar música” — ou o + em cada trecho, dentro da música.',
+    consistency: 'Constância (12 meses)',
+    streakDays: (n: number) => `${n} dias`,
+    tempoGrowth: 'Evolução de andamento',
+    added: 'Adicionada à fila de estudos',
+    removed: 'Saiu da fila',
+    /** One item in today's queue. */
+    card: {
+      pinned: '★ na fila',
+      practice: 'treinar',
+      unpin: 'Tirar da fila'
+    },
+    /** The dialog that pins a whole song to today's queue. */
+    add: {
+      title: 'Adicionar à fila de estudos',
+      search: 'Buscar por música ou artista',
+      noSongs: 'Nenhuma música importada ainda.',
+      noMatch: 'Nada com esse nome.',
+      add: 'adicionar'
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

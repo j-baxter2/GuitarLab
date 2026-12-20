@@ -624,6 +624,46 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  progress: {
+    subtitle: 'What to practice today and how you are improving',
+    stats: {
+      songs: 'songs',
+      sessions: 'sessions',
+      practiced: 'practiced',
+      streak: 'days in a row'
+    },
+    today: 'Queue for today',
+    queueSummary: (items: number, minutes: number) =>
+      `${items} ${plural(items, 'item', 'items')} · ${minutes} min planned`,
+    hours: (n: number) => `${n} ${plural(n, 'hour', 'hours')}`,
+    addSong: 'Add song',
+    clearPinned: (n: number) => `Clear pinned (${n})`,
+    clearPinnedTitle: 'Removes every song you added by hand',
+    cleared: 'Queue cleared',
+    aiPlan: 'AI plan',
+    planFailed: 'Could not create the plan',
+    suggestedPlan: 'Suggested plan',
+    emptyTitle: 'Queue empty',
+    emptyBody:
+      'The queue builds itself from what is overdue and what has a gig coming up. To choose for yourself, use “Add song” — or the + on each section, inside the song.',
+    consistency: 'Consistency (12 months)',
+    streakDays: (n: number) => `${n} ${plural(n, 'day', 'days')}`,
+    tempoGrowth: 'Tempo progress',
+    added: 'Added to the practice queue',
+    removed: 'Removed from the queue',
+    card: {
+      pinned: '★ queued',
+      practice: 'practice',
+      unpin: 'Remove from the queue'
+    },
+    add: {
+      title: 'Add to the practice queue',
+      search: 'Search by song or artist',
+      noSongs: 'No songs imported yet.',
+      noMatch: 'Nothing by that name.',
+      add: 'add'
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',

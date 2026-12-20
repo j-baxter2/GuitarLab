@@ -628,6 +628,46 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  progress: {
+    subtitle: 'Qué estudiar hoy y cómo vas progresando',
+    stats: {
+      songs: 'canciones',
+      sessions: 'sesiones',
+      practiced: 'practicadas',
+      streak: 'días seguidos'
+    },
+    today: 'Cola de hoy',
+    queueSummary: (items: number, minutes: number) =>
+      `${items} ${plural(items, 'elemento', 'elementos')} · ${minutes} min planificados`,
+    hours: (n: number) => `${n} ${plural(n, 'hora', 'horas')}`,
+    addSong: 'Añadir canción',
+    clearPinned: (n: number) => `Quitar fijadas (${n})`,
+    clearPinnedTitle: 'Quita todas las canciones que añadiste a mano',
+    cleared: 'Cola limpia',
+    aiPlan: 'Plan con IA',
+    planFailed: 'No se pudo generar el plan',
+    suggestedPlan: 'Plan sugerido',
+    emptyTitle: 'Cola vacía',
+    emptyBody:
+      'La cola se arma sola a partir de lo que está atrasado y de lo que tiene un show cerca. Para elegir tú mismo, usa “Añadir canción” — o el + en cada sección, dentro de la canción.',
+    consistency: 'Constancia (12 meses)',
+    streakDays: (n: number) => `${n} ${plural(n, 'día', 'días')}`,
+    tempoGrowth: 'Evolución del tempo',
+    added: 'Añadida a la cola de estudio',
+    removed: 'Salió de la cola',
+    card: {
+      pinned: '★ en cola',
+      practice: 'estudiar',
+      unpin: 'Quitar de la cola'
+    },
+    add: {
+      title: 'Añadir a la cola de estudio',
+      search: 'Buscar por canción o artista',
+      noSongs: 'Todavía no hay canciones importadas.',
+      noMatch: 'Nada con ese nombre.',
+      add: 'añadir'
+    }
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',

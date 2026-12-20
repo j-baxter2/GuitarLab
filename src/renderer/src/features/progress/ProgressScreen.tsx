@@ -64,9 +64,9 @@ function AddToQueueDialog({
     .slice(0, 40)
 
   return (
-    <Modal title="Adicionar à fila de estudos" onClose={onClose} wide>
+    <Modal title={str.progress.add.title} onClose={onClose} wide>
       <NeuInput
-        placeholder="Buscar por música ou artista"
+        placeholder={str.progress.add.search}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         autoFocus
@@ -74,7 +74,7 @@ function AddToQueueDialog({
       <div className="scroll-area mt-3 min-h-0 flex-1 space-y-1.5">
         {matches.length === 0 && (
           <p className="text-txt-micro py-6 text-center text-xs">
-            {songs.length === 0 ? 'Nenhuma música importada ainda.' : 'Nada com esse nome.'}
+            {songs.length === 0 ? str.progress.add.noSongs : str.progress.add.noMatch}
           </p>
         )}
         {matches.map((s) => (
@@ -99,7 +99,7 @@ function AddToQueueDialog({
                 }
               }}
             >
-              {busy === s.id ? <Spinner size={12} /> : 'adicionar'}
+              {busy === s.id ? <Spinner size={12} /> : str.progress.add.add}
             </NeuButton>
           </div>
         ))}
@@ -191,7 +191,7 @@ function QueueCard({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {item.pinned && <Badge tone="accent">★ na fila</Badge>}
+          {item.pinned && <Badge tone="accent">{str.progress.card.pinned}</Badge>}
           <Badge tone={item.status === 'shaky' ? 'warn' : 'neutral'}>
             {str.labels.status[item.status]}
           </Badge>
@@ -204,13 +204,13 @@ function QueueCard({
               go({ name: 'practice', songId: item.songId, sectionId: item.sectionId })
             }
           >
-            treinar
+            {str.progress.card.practice}
           </NeuButton>
           {item.pinned && (
             <button
               onClick={onUnpin}
               className="text-txt-micro hover:text-danger"
-              title="Tirar da fila"
+              title={str.progress.card.unpin}
             >
               <IconX width={13} height={13} />
             </button>
@@ -255,7 +255,7 @@ export function ProgressScreen(): ReactNode {
   const unpin = async (songId: number, sectionId: number | null): Promise<void> => {
     await api.progress.dequeue(songId, sectionId)
     setRevision((r) => r + 1)
-    show('Saiu da fila', 'neutral')
+    show(str.progress.removed, 'neutral')
   }
 
   const askPlan = async (): Promise<void> => {
@@ -266,7 +266,7 @@ export function ProgressScreen(): ReactNode {
       if (isError(res)) show(res.error, 'danger')
       else setPlan(res.content)
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao gerar o plano', 'danger')
+      show(err instanceof Error ? err.message : str.progress.planFailed, 'danger')
     } finally {
       setPlanLoading(false)
     }
@@ -297,14 +297,14 @@ export function ProgressScreen(): ReactNode {
     <div className="scroll-area h-full px-6 pb-4">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold">Progresso</h1>
-          <p className="text-txt-dim text-sm">O que treinar hoje e como você está evoluindo</p>
+          <h1 className="text-xl font-bold">{str.nav.progress}</h1>
+          <p className="text-txt-dim text-sm">{str.progress.subtitle}</p>
         </div>
         <div className="flex gap-6">
-          <Stat value={stats?.totals.songs ?? 0} label="músicas" />
-          <Stat value={stats?.totals.sessions ?? 0} label="sessões" />
-          <Stat value={totalHours} unit="h" label="praticadas" />
-          <Stat value={streak} label="dias seguidos" />
+          <Stat value={stats?.totals.songs ?? 0} label={str.progress.stats.songs} />
+          <Stat value={stats?.totals.sessions ?? 0} label={str.progress.stats.sessions} />
+          <Stat value={totalHours} unit="h" label={str.progress.stats.practiced} />
+          <Stat value={streak} label={str.progress.stats.streak} />
         </div>
       </div>
 
@@ -312,9 +312,9 @@ export function ProgressScreen(): ReactNode {
       <NeuCard className="mb-5 p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="micro-label mb-1">Fila de hoje</div>
+            <div className="micro-label mb-1">{str.progress.today}</div>
             <div className="text-txt-dim text-xs">
-              {queue.length} itens · {queueMinutes} min planejados
+              {str.progress.queueSummary(queue.length, queueMinutes)}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -324,14 +324,14 @@ export function ProgressScreen(): ReactNode {
               options={[
                 { value: '15', label: '15 min' },
                 { value: '30', label: '30 min' },
-                { value: '60', label: '1 hora' },
-                { value: '120', label: '2 horas' }
+                { value: '60', label: str.progress.hours(1) },
+                { value: '120', label: str.progress.hours(2) }
               ]}
             />
             <NeuButton variant="accent" onClick={() => setAdding(true)}>
               <span className="flex items-center gap-2">
                 <IconSearch width={15} height={15} />
-                Adicionar música
+                {str.progress.addSong}
               </span>
             </NeuButton>
             {pins.length > 0 && (
@@ -339,17 +339,17 @@ export function ProgressScreen(): ReactNode {
                 onClick={async () => {
                   await api.progress.clearQueue()
                   setRevision((r) => r + 1)
-                  show('Fila limpa', 'neutral')
+                  show(str.progress.cleared, 'neutral')
                 }}
-                title="Tira todas as músicas que você adicionou à mão"
+                title={str.progress.clearPinnedTitle}
               >
-                Limpar fixadas ({pins.length})
+                {str.progress.clearPinned(pins.length)}
               </NeuButton>
             )}
             <NeuButton onClick={askPlan} disabled={planLoading || queue.length === 0}>
               <span className="flex items-center gap-2">
                 {planLoading ? <Spinner size={14} /> : <IconSparkle width={15} height={15} />}
-                Plano com IA
+                {str.progress.aiPlan}
               </span>
             </NeuButton>
           </div>
@@ -358,11 +358,11 @@ export function ProgressScreen(): ReactNode {
         {queue.length === 0 ? (
           <EmptyState
             icon={<IconClock width={24} height={24} />}
-            title="Fila vazia"
-            description="A fila se monta sozinha a partir do que está atrasado e do que tem show chegando. Para escolher você mesmo, use “Adicionar música” — ou o + em cada trecho, dentro da música."
+            title={str.progress.emptyTitle}
+            description={str.progress.emptyBody}
             action={
               <NeuButton variant="accent" onClick={() => setAdding(true)}>
-                Adicionar música
+                {str.progress.addSong}
               </NeuButton>
             }
           />
@@ -380,7 +380,7 @@ export function ProgressScreen(): ReactNode {
 
         {plan && (
           <div className="neu-inset mt-4 rounded-[18px] p-4">
-            <div className="micro-label mb-2">Plano sugerido</div>
+            <div className="micro-label mb-2">{str.progress.suggestedPlan}</div>
             <Markdown content={plan} />
           </div>
         )}
@@ -389,10 +389,10 @@ export function ProgressScreen(): ReactNode {
       {/* heatmap */}
       <NeuCard className="mb-5 p-4">
         <div className="mb-3 flex items-center justify-between">
-          <div className="micro-label">Constância (12 meses)</div>
+          <div className="micro-label">{str.progress.consistency}</div>
           {streak > 2 && (
             <Badge tone="ok">
-              <IconFlame width={11} height={11} /> {streak} dias
+              <IconFlame width={11} height={11} /> {str.progress.streakDays(streak)}
             </Badge>
           )}
         </div>
@@ -402,7 +402,7 @@ export function ProgressScreen(): ReactNode {
       {/* bpm growth */}
       {stats && stats.bpmProgress.length > 0 && (
         <NeuCard className="p-4">
-          <div className="micro-label mb-3">Evolução de andamento</div>
+          <div className="micro-label mb-3">{str.progress.tempoGrowth}</div>
           <div className="space-y-2">
             {Object.entries(
               stats.bpmProgress.reduce<Record<string, Array<{ day: string; bpm: number }>>>(
@@ -451,7 +451,7 @@ export function ProgressScreen(): ReactNode {
         <AddToQueueDialog
           onAdded={() => {
             setRevision((r) => r + 1)
-            show('Adicionada à fila de estudos', 'ok')
+            show(str.progress.added, 'ok')
           }}
           onClose={() => setAdding(false)}
         />
