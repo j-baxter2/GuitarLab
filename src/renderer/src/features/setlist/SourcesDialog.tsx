@@ -3,6 +3,8 @@ import { NeuButton, NeuCard, Badge, Spinner, EmptyState, cx } from '../../compon
 import { IconDownload, IconWave, IconCheck, IconImport } from '../../components/ui/icons'
 import { Modal } from './SetlistDialogs'
 import { api, isError, formatDuration } from '../../lib/api'
+import { useFormat, useStrings } from '../../lib/i18n'
+import type { Catalog } from '@shared/i18n/catalogs'
 import type { ArchiveCandidate, DownloadProgress, MediaAssetView, SongView } from '@shared/types'
 import { activeGuitarPro, gpSource, guitarProVersions, type GpSource } from '@shared/gpversions'
 
@@ -27,6 +29,7 @@ function sizeLabel(bytes: number | null): string {
 }
 
 function ProgressBar({ progress }: { progress: DownloadProgress }): ReactNode {
+  const p = useStrings().setlist.sources.progress
   const pct =
     progress.totalBytes && progress.totalBytes > 0
       ? Math.min(100, (progress.receivedBytes / progress.totalBytes) * 100)
@@ -34,15 +37,15 @@ function ProgressBar({ progress }: { progress: DownloadProgress }): ReactNode {
 
   const label =
     progress.status === 'searching'
-      ? (progress.message ?? 'procurando…')
+      ? (progress.message ?? p.searching)
       : progress.status === 'importing'
-      ? 'importando (loudness + forma de onda)…'
+      ? p.importing
       : progress.status === 'done'
-        ? (progress.message ?? 'pronto')
+        ? (progress.message ?? p.done)
         : progress.status === 'error'
-          ? (progress.message ?? 'falhou')
+          ? (progress.message ?? p.failed)
           : pct !== null
-            ? `${pct.toFixed(0)}% de ${sizeLabel(progress.totalBytes)}`
+            ? p.percentOf(pct.toFixed(0), sizeLabel(progress.totalBytes))
             : sizeLabel(progress.receivedBytes)
 
   return (
@@ -81,15 +84,18 @@ type Site = 'ultimate' | 'cifraclub'
 
 const SITE_NAMES: Record<string, string> = {
   cifraclub: 'CifraClub',
-  ultimate: 'Ultimate Guitar',
-  arquivo: 'arquivo'
+  ultimate: 'Ultimate Guitar'
 }
 
 /** "29.565 downloads", "88 votos", or nothing for a file from disk. */
-function versionStats(source: GpSource | null): string | null {
+function versionStats(
+  source: GpSource | null,
+  str: Catalog['setlist']['sources']['tab'],
+  number: (value: number, digits?: number) => string
+): string | null {
   if (!source) return null
-  if (source.downloads) return `${source.downloads.toLocaleString('pt-BR')} downloads`
-  if (source.votes) return `${source.votes} votos`
+  if (source.downloads) return str.downloads(number(source.downloads, 0))
+  if (source.votes) return str.votes(source.votes)
   return null
 }
 
@@ -108,27 +114,33 @@ function GuitarProVersions({
   onUse: (asset: MediaAssetView) => void
   busyId: number | null
 }): ReactNode {
+  const t = useStrings().setlist.sources.tab
+  const fmt = useFormat()
   const active = activeGuitarPro(versions)
   return (
     <div className="mt-3">
-      <div className="micro-label mb-1.5">Versões na música</div>
+      <div className="micro-label mb-1.5">{t.versions}</div>
       <div className="space-y-1.5">
         {versions.map((v) => {
           const source = gpSource(v)
           const file = v.path.split(/[\\/]/).pop() ?? v.path
-          const stats = versionStats(source)
+          const stats = versionStats(source, t, fmt.number)
           return (
             <div key={v.id} className="neu-inset flex items-center gap-3 rounded-[14px] p-2.5">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13px] font-semibold">{source?.label || file}</div>
                 <div className="text-txt-micro truncate text-[11px]" title={v.path}>
-                  {source ? (SITE_NAMES[source.site] ?? source.site) : 'importada da pasta'}
+                  {source
+                    ? source.site === 'arquivo'
+                      ? t.fromFile
+                      : (SITE_NAMES[source.site] ?? source.site)
+                    : t.fromFolder}
                   {stats ? ` · ${stats}` : ''} · {file}
                 </div>
               </div>
               {v.id === active?.id ? (
                 <Badge tone="ok">
-                  <IconCheck width={11} height={11} /> em uso
+                  <IconCheck width={11} height={11} /> {t.inUse}
                 </Badge>
               ) : (
                 <NeuButton
@@ -136,7 +148,7 @@ function GuitarProVersions({
                   disabled={busyId !== null}
                   onClick={() => onUse(v)}
                 >
-                  {busyId === v.id ? <Spinner size={12} /> : 'usar esta'}
+                  {busyId === v.id ? <Spinner size={12} /> : t.useThis}
                 </NeuButton>
               )}
             </div>
@@ -156,6 +168,8 @@ function TabSources({
   progress: DownloadProgress | null
   onChanged: () => void
 }): ReactNode {
+  const str = useStrings().setlist.sources
+  const t = str.tab
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [picked, setPicked] = useState<string | null>(null)
@@ -186,7 +200,7 @@ function TabSources({
       const res = await api.sources.openTabBrowser(song.id, site, mode)
       if (isError(res)) setError(res.error)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao abrir o site')
+      setError(err instanceof Error ? err.message : t.openFailed)
     } finally {
       setBusy(null)
     }
@@ -205,7 +219,7 @@ function TabSources({
         onChanged()
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao importar o arquivo')
+      setError(err instanceof Error ? err.message : t.importFailed)
     } finally {
       setBusy(null)
     }
@@ -222,7 +236,7 @@ function TabSources({
         onChanged()
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao trocar a versão')
+      setError(err instanceof Error ? err.message : t.switchFailed)
     } finally {
       setSwitching(null)
     }
@@ -234,18 +248,18 @@ function TabSources({
   return (
     <NeuCard className="p-4">
       <div className="mb-2 flex items-center justify-between">
-        <div className="micro-label">Tablatura Guitar Pro</div>
+        <div className="micro-label">{t.title}</div>
         {song.hasGuitarPro && (
           <Badge tone="ok">
-            <IconCheck width={11} height={11} /> já tem
+            <IconCheck width={11} height={11} /> {str.alreadyHas}
           </Badge>
         )}
       </div>
 
       <p className="text-txt-dim text-[12px] leading-relaxed">
-        O app abre o site, baixa sozinho e fecha a janela: no <b>CifraClub</b> a versão{' '}
-        <b>Principal</b> (sem login), no <b>Ultimate Guitar</b> a tab com mais votos (precisa estar
-        logado). O arquivo cai em <code className="text-txt">gptabs/</code> e vira a versão em uso.
+        {t.intro.start} <b>CifraClub</b> {t.intro.version} <b>Principal</b> {t.intro.noLogin}{' '}
+        <b>Ultimate Guitar</b> {t.intro.mostVoted} <code className="text-txt">gptabs/</code>{' '}
+        {t.intro.end}
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -265,16 +279,16 @@ function TabSources({
             Ultimate Guitar
           </span>
         </NeuButton>
-        <NeuButton onClick={pickFile} disabled={busy !== null} title="Escolher um .gp já baixado">
+        <NeuButton onClick={pickFile} disabled={busy !== null} title={t.pickTitle}>
           <span className="flex items-center gap-2">
             {spin('arquivo', <IconImport width={15} height={15} />)}
-            Já tenho o arquivo
+            {t.haveFile}
           </span>
         </NeuButton>
       </div>
 
       <div className="text-txt-micro mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px]">
-        <span>Quer outra versão? Escolha você mesmo no</span>
+        <span>{t.otherVersion}</span>
         <button
           className="hover:text-accent-2 underline disabled:opacity-50"
           disabled={busy !== null}
@@ -282,7 +296,7 @@ function TabSources({
         >
           CifraClub
         </button>
-        <span>ou no</span>
+        <span>{t.or}</span>
         <button
           className="hover:text-accent-2 underline disabled:opacity-50"
           disabled={busy !== null}
@@ -290,10 +304,10 @@ function TabSources({
         >
           Ultimate Guitar
         </button>
-        <span>— o que você baixar entra como mais uma versão.</span>
+        <span>{t.addsVersion}</span>
       </div>
 
-      {picked && <div className="text-ok mt-2 text-[11px]">{picked} entrou na biblioteca</div>}
+      {picked && <div className="text-ok mt-2 text-[11px]">{t.added(picked)}</div>}
       {error && <div className="text-danger mt-2 text-[11px]">{error}</div>}
       {progress?.kind === 'guitarpro' && <ProgressBar progress={progress} />}
 
@@ -302,9 +316,7 @@ function TabSources({
       )}
 
       <p className="text-txt-micro mt-2.5 text-[11px] leading-snug">
-        No Ultimate Guitar a janela guarda o login entre as sessões, e dá para salvar usuário e
-        senha em Ajustes para quando ele expirar. Se nenhuma versão servir, a janela fica aberta
-        para você escolher.
+        {t.loginNote}
       </p>
     </NeuCard>
   )
@@ -321,6 +333,8 @@ function AudioSources({
   progress: DownloadProgress | null
   onChanged: () => void
 }): ReactNode {
+  const str = useStrings().setlist.sources
+  const a = str.audio
   const [candidates, setCandidates] = useState<ArchiveCandidate[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [downloading, setDownloading] = useState<string | null>(null)
@@ -337,7 +351,7 @@ function AudioSources({
         setCandidates(res.candidates)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha na busca')
+      setError(err instanceof Error ? err.message : a.searchFailed)
       setCandidates([])
     }
   }, [song.id])
@@ -354,7 +368,7 @@ function AudioSources({
       if (isError(res)) setError(res.error)
       else onChanged()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha no download')
+      setError(err instanceof Error ? err.message : a.downloadFailed)
     } finally {
       setDownloading(null)
     }
@@ -363,22 +377,21 @@ function AudioSources({
   return (
     <NeuCard className="flex min-h-0 flex-col p-4">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <div className="micro-label">Áudio no archive.org</div>
+        <div className="micro-label">{a.title}</div>
         <div className="flex items-center gap-2">
           {song.hasAudio && (
             <Badge tone="ok">
-              <IconCheck width={11} height={11} /> já tem
+              <IconCheck width={11} height={11} /> {str.alreadyHas}
             </Badge>
           )}
           <NeuButton className="!px-3 !py-1.5 !text-[11px]" onClick={search}>
-            buscar de novo
+            {a.searchAgain}
           </NeuButton>
         </div>
       </div>
 
       <p className="text-txt-dim mb-3 text-[12px] leading-relaxed">
-        Baixa direto para <code className="text-txt">songs/</code> e importa: duração, loudness
-        EBU R128 e forma de onda saem na hora. Sem perda primeiro (wav/flac), mp3 depois.
+        {a.intro.start} <code className="text-txt">songs/</code> {a.intro.end}
       </p>
 
       {candidates === null && (
@@ -390,10 +403,10 @@ function AudioSources({
       {candidates?.length === 0 && (
         <EmptyState
           icon={<IconWave width={24} height={24} />}
-          title="Nada no archive.org"
+          title={a.nothingTitle}
           description={
             error ??
-            'Nenhuma faixa com esse título apareceu. Tente de novo ou coloque o arquivo em songs/ na mão.'
+            a.nothingBody
           }
         />
       )}
@@ -429,7 +442,7 @@ function AudioSources({
                       ) : (
                         <IconDownload width={13} height={13} />
                       )}
-                      baixar
+                      {a.download}
                     </span>
                   </NeuButton>
                 </div>
@@ -461,6 +474,7 @@ export function SourcesDialog({
   onClose: () => void
   onChanged: () => void
 }): ReactNode {
+  const str = useStrings()
   const [progress, setProgress] = useState<DownloadProgress | null>(null)
 
   useEffect(() => {
@@ -473,7 +487,7 @@ export function SourcesDialog({
   }, [song.id, onChanged])
 
   return (
-    <Modal title={`Arquivos de "${song.title}"`} onClose={onClose} wide>
+    <Modal title={str.setlist.sources.title(song.title)} onClose={onClose} wide>
       <div className="scroll-area ring-room min-h-0 flex-1 space-y-3">
         <TabSources song={song} progress={progress} onChanged={onChanged} />
         <AudioSources song={song} progress={progress} onChanged={onChanged} />

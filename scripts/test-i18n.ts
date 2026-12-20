@@ -153,6 +153,10 @@ const SAME_ON_PURPOSE = new Set([
   'manual.bpm',
   'manual.fewerFields',
 
+  /* The sources dialog: the same words in Spanish, checked one by one. */
+  'setlist.sources.progress.importing',
+  'setlist.sources.tab.useThis',
+
   /*
    * Portuguese and Spanish genuinely share these words. Checked one by one —
    * add to this list only after confirming the word really is identical in

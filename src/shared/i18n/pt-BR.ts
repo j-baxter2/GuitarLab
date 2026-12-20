@@ -290,6 +290,63 @@ export const ptBR = {
   },
 
   setlist: {
+    /** Where a song's files come from (SourcesDialog). */
+    sources: {
+      title: (song: string) => `Arquivos de "${song}"`,
+      alreadyHas: 'já tem',
+      progress: {
+        searching: 'procurando…',
+        importing: 'importando (loudness + forma de onda)…',
+        done: 'pronto',
+        failed: 'falhou',
+        percentOf: (percent: string, size: string) => `${percent}% de ${size}`
+      },
+      tab: {
+        title: 'Tablatura Guitar Pro',
+        /** Around the bold site names and the folder, which stay in code. */
+        intro: {
+          start: 'O app abre o site, baixa sozinho e fecha a janela: no',
+          version: 'a versão',
+          noLogin: '(sem login), no',
+          mostVoted: 'a tab com mais votos (precisa estar logado). O arquivo cai em',
+          end: 'e vira a versão em uso.'
+        },
+        pickTitle: 'Escolher um .gp já baixado',
+        haveFile: 'Já tenho o arquivo',
+        otherVersion: 'Quer outra versão? Escolha você mesmo no',
+        or: 'ou no',
+        addsVersion: '— o que você baixar entra como mais uma versão.',
+        added: (file: string) => `${file} entrou na biblioteca`,
+        loginNote:
+          'No Ultimate Guitar a janela guarda o login entre as sessões, e dá para salvar usuário e senha em Ajustes para quando ele expirar. Se nenhuma versão servir, a janela fica aberta para você escolher.',
+        openFailed: 'Falha ao abrir o site',
+        importFailed: 'Falha ao importar o arquivo',
+        switchFailed: 'Falha ao trocar a versão',
+        versions: 'Versões na música',
+        /** The source name shown for a file picked from disk. */
+        fromFile: 'arquivo',
+        fromFolder: 'importada da pasta',
+        downloads: (n: string) => `${n} downloads`,
+        votes: (n: number) => `${n} votos`,
+        inUse: 'em uso',
+        useThis: 'usar esta'
+      },
+      audio: {
+        title: 'Áudio no archive.org',
+        searchAgain: 'buscar de novo',
+        /** Around the folder name, which stays in code. */
+        intro: {
+          start: 'Baixa direto para',
+          end: 'e importa: duração, loudness EBU R128 e forma de onda saem na hora. Sem perda primeiro (wav/flac), mp3 depois.'
+        },
+        nothingTitle: 'Nada no archive.org',
+        nothingBody:
+          'Nenhuma faixa com esse título apareceu. Tente de novo ou coloque o arquivo em songs/ na mão.',
+        download: 'baixar',
+        searchFailed: 'Falha na busca',
+        downloadFailed: 'Falha no download'
+      }
+    },
     library: 'Biblioteca',
     noSongs: 'Nenhuma música ainda',
     noSongsBody:

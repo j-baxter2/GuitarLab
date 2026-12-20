@@ -266,6 +266,59 @@ export const es: Catalog = {
   },
 
   setlist: {
+    sources: {
+      title: (song: string) => `Archivos de "${song}"`,
+      alreadyHas: 'ya tiene',
+      progress: {
+        searching: 'buscando…',
+        importing: 'importando (loudness + forma de onda)…',
+        done: 'listo',
+        failed: 'falló',
+        percentOf: (percent: string, size: string) => `${percent}% de ${size}`
+      },
+      tab: {
+        title: 'Tablatura de Guitar Pro',
+        intro: {
+          start: 'La app abre el sitio, descarga sola y cierra la ventana: en',
+          version: 'la versión',
+          noLogin: '(sin iniciar sesión), en',
+          mostVoted: 'la tab con más votos (hay que tener la sesión iniciada). El archivo cae en',
+          end: 'y pasa a ser la versión en uso.'
+        },
+        pickTitle: 'Elegir un .gp ya descargado',
+        haveFile: 'Ya tengo el archivo',
+        otherVersion: '¿Quieres otra versión? Elígela tú mismo en',
+        or: 'o en',
+        addsVersion: '— lo que descargues entra como una versión más.',
+        added: (file: string) => `${file} entró en la biblioteca`,
+        loginNote:
+          'En Ultimate Guitar la ventana guarda la sesión entre usos, y puedes guardar usuario y contraseña en Ajustes para cuando caduque. Si ninguna versión sirve, la ventana queda abierta para que elijas.',
+        openFailed: 'No se pudo abrir el sitio',
+        importFailed: 'No se pudo importar el archivo',
+        switchFailed: 'No se pudo cambiar la versión',
+        versions: 'Versiones en la canción',
+        fromFile: 'archivo',
+        fromFolder: 'importada de la carpeta',
+        downloads: (n: string) => `${n} descargas`,
+        votes: (n: number) => `${n} ${plural(n, 'voto', 'votos')}`,
+        inUse: 'en uso',
+        useThis: 'usar esta'
+      },
+      audio: {
+        title: 'Audio en archive.org',
+        searchAgain: 'buscar de nuevo',
+        intro: {
+          start: 'Descarga directo a',
+          end: 'e importa: duración, loudness EBU R128 y forma de onda salen al momento. Sin pérdida primero (wav/flac), mp3 después.'
+        },
+        nothingTitle: 'Nada en archive.org',
+        nothingBody:
+          'No apareció ninguna pista con ese título. Inténtalo de nuevo o pon el archivo en songs/ a mano.',
+        download: 'descargar',
+        searchFailed: 'La búsqueda falló',
+        downloadFailed: 'La descarga falló'
+      }
+    },
     library: 'Biblioteca',
     noSongs: 'Todavía no hay canciones',
     noSongsBody:

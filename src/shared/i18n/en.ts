@@ -265,6 +265,59 @@ export const en: Catalog = {
   },
 
   setlist: {
+    sources: {
+      title: (song: string) => `Files for "${song}"`,
+      alreadyHas: 'already has',
+      progress: {
+        searching: 'searching…',
+        importing: 'importing (loudness + waveform)…',
+        done: 'done',
+        failed: 'failed',
+        percentOf: (percent: string, size: string) => `${percent}% of ${size}`
+      },
+      tab: {
+        title: 'Guitar Pro tab',
+        intro: {
+          start: 'The app opens the site, downloads on its own and closes the window: on',
+          version: 'the',
+          noLogin: 'version (no login), on',
+          mostVoted: 'the most-voted tab (you need to be logged in). The file lands in',
+          end: 'and becomes the version in use.'
+        },
+        pickTitle: 'Choose a .gp you already downloaded',
+        haveFile: 'I already have the file',
+        otherVersion: 'Want another version? Pick it yourself on',
+        or: 'or on',
+        addsVersion: '— whatever you download is added as another version.',
+        added: (file: string) => `${file} was added to the library`,
+        loginNote:
+          'On Ultimate Guitar the window keeps you logged in between sessions, and you can save a username and password in Settings for when that expires. If no version fits, the window stays open for you to choose.',
+        openFailed: 'Could not open the site',
+        importFailed: 'Could not import the file',
+        switchFailed: 'Could not switch the version',
+        versions: 'Versions in this song',
+        fromFile: 'file',
+        fromFolder: 'imported from the folder',
+        downloads: (n: string) => `${n} downloads`,
+        votes: (n: number) => `${n} ${plural(n, 'vote', 'votes')}`,
+        inUse: 'in use',
+        useThis: 'use this'
+      },
+      audio: {
+        title: 'Audio on archive.org',
+        searchAgain: 'search again',
+        intro: {
+          start: 'Downloads straight to',
+          end: 'and imports it: duration, EBU R128 loudness and the waveform are ready at once. Lossless first (wav/flac), mp3 after.'
+        },
+        nothingTitle: 'Nothing on archive.org',
+        nothingBody:
+          'No track with that title turned up. Try again or put the file in songs/ by hand.',
+        download: 'download',
+        searchFailed: 'Search failed',
+        downloadFailed: 'Download failed'
+      }
+    },
     library: 'Library',
     noSongs: 'No songs yet',
     noSongsBody:
