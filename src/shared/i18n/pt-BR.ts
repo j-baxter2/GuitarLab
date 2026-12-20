@@ -667,6 +667,26 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  song: {
+    /** The in-app YouTube player (YoutubePlayer). */
+    youtube: {
+      blocked: 'Esse vídeo não permite reprodução fora do YouTube.',
+      playerError: (code: string) => `O player devolveu o erro ${code}.`,
+      noPlayer: 'O player interno não subiu nesta sessão. O vídeo ainda abre no navegador.',
+      open: 'Abrir no YouTube',
+      openLink: 'abrir no YouTube',
+      play: 'Tocar',
+      pause: 'Pausar',
+      markTitle: 'Marque o início e depois o fim do trecho para repetir em loop',
+      mark: 'Marcar A → B',
+      markFrom: (a: string) => `A ${a} → B`,
+      loopOff: 'Desligar o loop',
+      speed: 'velocidade',
+      normal: 'normal',
+      stepsTitle: 'O YouTube só aceita esses passos de velocidade',
+      steps: 'passos do YouTube'
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

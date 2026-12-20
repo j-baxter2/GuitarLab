@@ -628,6 +628,25 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  song: {
+    youtube: {
+      blocked: 'Este video no permite la reproducción fuera de YouTube.',
+      playerError: (code: string) => `El reproductor devolvió el error ${code}.`,
+      noPlayer: 'El reproductor interno no arrancó en esta sesión. El video igual se abre en el navegador.',
+      open: 'Abrir en YouTube',
+      openLink: 'abrir en YouTube',
+      play: 'Reproducir',
+      pause: 'Pausar',
+      markTitle: 'Marca el inicio y luego el final de la sección para repetirla en bucle',
+      mark: 'Marcar A → B',
+      markFrom: (a: string) => `A ${a} → B`,
+      loopOff: 'Desactivar el bucle',
+      speed: 'velocidad',
+      normal: 'normal',
+      stepsTitle: 'YouTube solo acepta estos pasos de velocidad',
+      steps: 'pasos de YouTube'
+    }
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',

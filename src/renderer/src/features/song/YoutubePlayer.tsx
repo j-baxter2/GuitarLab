@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { NeuButton, NeuSlider, Badge, Spinner, cx } from '../../components/ui'
 import { IconPlay, IconPause, IconLoop, IconYoutube } from '../../components/ui/icons'
 import { api, formatDuration } from '../../lib/api'
+import { useStrings } from '../../lib/i18n'
 
 /**
  * A YouTube video, playing inside the app, with practice controls.
@@ -38,6 +39,7 @@ export function YoutubePlayer({
   title?: string | null
   className?: string
 }): ReactNode {
+  const str = useStrings()
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [playerUrl, setPlayerUrl] = useState<string | null | undefined>(undefined)
   const [ready, setReady] = useState(false)
@@ -81,8 +83,8 @@ export function YoutubePlayer({
         case 'error':
           setError(
             data.code === 101 || data.code === 150
-              ? 'Esse vídeo não permite reprodução fora do YouTube.'
-              : `O player devolveu o erro ${String(data.code)}.`
+              ? str.song.youtube.blocked
+              : str.song.youtube.playerError(String(data.code))
           )
           break
       }
@@ -118,13 +120,13 @@ export function YoutubePlayer({
       <div className={cx('neu-inset rounded-[18px] p-6 text-center', className)}>
         <IconYoutube width={26} height={26} className="text-txt-micro mx-auto mb-2" />
         <p className="text-txt-dim text-xs">
-          O player interno não subiu nesta sessão. O vídeo ainda abre no navegador.
+          {str.song.youtube.noPlayer}
         </p>
         <NeuButton
           className="mt-3"
           onClick={() => void api.shell.openExternal(`https://www.youtube.com/watch?v=${videoId}`)}
         >
-          Abrir no YouTube
+          {str.song.youtube.open}
         </NeuButton>
       </div>
     )
@@ -168,7 +170,7 @@ export function YoutubePlayer({
               void api.shell.openExternal(`https://www.youtube.com/watch?v=${videoId}`)
             }
           >
-            abrir no YouTube
+            {str.song.youtube.openLink}
           </button>
         </div>
       )}
@@ -178,7 +180,7 @@ export function YoutubePlayer({
           onClick={() => post({ type: playing ? 'pause' : 'play' })}
           disabled={!ready}
           className="neu-press text-accent-2 grid h-11 w-11 shrink-0 place-items-center rounded-[14px] disabled:opacity-40"
-          title={playing ? 'Pausar' : 'Tocar'}
+          title={playing ? str.song.youtube.pause : str.song.youtube.play}
         >
           {playing ? <IconPause width={17} height={17} /> : <IconPlay width={17} height={17} />}
         </button>
@@ -205,16 +207,16 @@ export function YoutubePlayer({
             'rounded-[11px] px-3 py-1.5 text-[11px] font-bold disabled:opacity-40',
             markA !== null ? 'neu-glow gradient-text' : 'neu-press text-txt-dim'
           )}
-          title="Marque o início e depois o fim do trecho para repetir em loop"
+          title={str.song.youtube.markTitle}
         >
-          {markA !== null ? `A ${formatDuration(markA * 1000)} → B` : 'Marcar A → B'}
+          {markA !== null ? str.song.youtube.markFrom(formatDuration(markA * 1000)) : str.song.youtube.mark}
         </button>
 
         {loop && (
           <button
             onClick={() => setLoop(null)}
             className="neu-glow gradient-text flex items-center gap-1.5 rounded-[11px] px-3 py-1.5 text-[11px] font-bold"
-            title="Desligar o loop"
+            title={str.song.youtube.loopOff}
           >
             <IconLoop width={13} height={13} />
             {formatDuration(loop.start * 1000)}–{formatDuration(loop.end * 1000)}
@@ -223,7 +225,7 @@ export function YoutubePlayer({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="micro-label">velocidade</span>
+        <span className="micro-label">{str.song.youtube.speed}</span>
         {RATES.map((r) => (
           <button
             key={r}
@@ -234,15 +236,15 @@ export function YoutubePlayer({
               Math.abs(rate - r) < 0.01 ? 'neu-glow gradient-text' : 'neu-press text-txt-micro'
             )}
           >
-            {r === 1 ? 'normal' : `${r}×`}
+            {r === 1 ? str.song.youtube.normal : `${r}×`}
           </button>
         ))}
-        <Badge title="O YouTube só aceita esses passos de velocidade">passos do YouTube</Badge>
+        <Badge title={str.song.youtube.stepsTitle}>{str.song.youtube.steps}</Badge>
         <button
           onClick={() => void api.shell.openExternal(`https://www.youtube.com/watch?v=${videoId}`)}
           className="text-txt-micro hover:text-txt ml-auto text-[11px]"
         >
-          abrir no YouTube
+          {str.song.youtube.openLink}
         </button>
       </div>
     </div>

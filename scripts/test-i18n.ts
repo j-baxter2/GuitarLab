@@ -169,6 +169,14 @@ const SAME_ON_PURPOSE = new Set([
   'settings.connected',
   'setlist.library',
 
+  /*
+   * The YouTube player. "normal" is the same word in all three languages, and
+   * "Pausar" and "Marcar A → B" are the Spanish too.
+   */
+  'song.youtube.normal',
+  'song.youtube.pause',
+  'song.youtube.mark',
+
   /* Platform names. Nobody translates "Ko-fi". */
   'support.sponsor',
   'support.kofi',

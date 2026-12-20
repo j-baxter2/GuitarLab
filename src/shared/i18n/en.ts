@@ -624,6 +624,25 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  song: {
+    youtube: {
+      blocked: 'This video cannot be played outside YouTube.',
+      playerError: (code: string) => `The player returned error ${code}.`,
+      noPlayer: 'The built-in player did not start this session. The video still opens in your browser.',
+      open: 'Open on YouTube',
+      openLink: 'open on YouTube',
+      play: 'Play',
+      pause: 'Pause',
+      markTitle: 'Mark the start and then the end of the section to loop it',
+      mark: 'Mark A → B',
+      markFrom: (a: string) => `A ${a} → B`,
+      loopOff: 'Turn off the loop',
+      speed: 'speed',
+      normal: 'normal',
+      stepsTitle: 'YouTube only accepts these speed steps',
+      steps: 'YouTube steps'
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',
