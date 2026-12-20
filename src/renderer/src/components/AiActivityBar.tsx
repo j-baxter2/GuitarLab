@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useAiActivity, lastSentence } from '../lib/aiActivity'
 import { Spinner, cx } from './ui'
 import { IconSparkle, IconX } from './ui/icons'
+import { useStrings } from '../lib/i18n'
 
 /**
  * Global read-out of whatever the AI is doing, docked above the nav bar.
@@ -12,6 +13,7 @@ import { IconSparkle, IconX } from './ui/icons'
  * than indistinguishable from a hang.
  */
 export function AiActivityBar(): ReactNode {
+  const str = useStrings()
   const current = useAiActivity((s) => s.current)
   const history = useAiActivity((s) => s.history)
   const clear = useAiActivity((s) => s.clear)
@@ -23,14 +25,14 @@ export function AiActivityBar(): ReactNode {
   const seconds = Math.round(current.elapsedMs / 1000)
 
   const headline = current.failed
-    ? current.message || 'A IA falhou'
+    ? current.message || str.aiActivity.failed
     : current.done
-      ? `${current.task} pronta${current.provider ? ` · ${current.provider}` : ''}`
+      ? `${str.aiActivity.ready(current.task)}${current.provider ? ` · ${current.provider}` : ''}`
       : current.phase === 'reasoning' && current.reasoning
         ? lastSentence(current.reasoning)
         : current.phase === 'text'
-          ? 'Escrevendo a resposta…'
-          : current.message || `Consultando ${current.provider ?? 'a IA'}…`
+          ? str.aiActivity.writing
+          : current.message || str.aiActivity.asking(current.provider ?? str.aiActivity.theAi)
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[5.5rem] z-40 flex justify-center px-4">
@@ -98,7 +100,7 @@ export function AiActivityBar(): ReactNode {
           <div className="border-edge space-y-3 border-t px-4 py-3">
             {current.reasoning && (
               <div>
-                <div className="micro-label mb-1">Raciocínio do modelo</div>
+                <div className="micro-label mb-1">{str.aiActivity.reasoning}</div>
                 <div className="scroll-area text-txt-dim max-h-40 text-[11px] leading-relaxed whitespace-pre-wrap">
                   {current.reasoning}
                 </div>
@@ -106,7 +108,7 @@ export function AiActivityBar(): ReactNode {
             )}
             {current.text && (
               <div>
-                <div className="micro-label mb-1">Resposta</div>
+                <div className="micro-label mb-1">{str.aiActivity.answer}</div>
                 <div className="scroll-area text-txt-dim max-h-32 font-mono text-[10px] leading-relaxed whitespace-pre-wrap">
                   {current.text}
                 </div>
@@ -114,7 +116,7 @@ export function AiActivityBar(): ReactNode {
             )}
             {history.length > 0 && (
               <div>
-                <div className="micro-label mb-1">Etapas</div>
+                <div className="micro-label mb-1">{str.aiActivity.steps}</div>
                 <ul className="space-y-0.5">
                   {history.map((h, i) => (
                     <li
@@ -138,7 +140,7 @@ export function AiActivityBar(): ReactNode {
             )}
             {!current.reasoning && busy && (
               <p className="text-txt-micro text-[11px]">
-                Este provedor não expõe o raciocínio — o texto aparece quando começar a sair.
+                {str.aiActivity.noReasoning}
               </p>
             )}
           </div>

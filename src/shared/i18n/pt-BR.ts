@@ -667,6 +667,18 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  /** The live AI read-out above the nav bar (AiActivityBar). */
+  aiActivity: {
+    failed: 'A IA falhou',
+    ready: (task: string) => `${task} pronta`,
+    writing: 'Escrevendo a resposta…',
+    asking: (who: string) => `Consultando ${who}…`,
+    theAi: 'a IA',
+    reasoning: 'Raciocínio do modelo',
+    answer: 'Resposta',
+    steps: 'Etapas',
+    noReasoning: 'Este provedor não expõe o raciocínio — o texto aparece quando começar a sair.'
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

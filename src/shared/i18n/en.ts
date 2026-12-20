@@ -624,6 +624,17 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  aiActivity: {
+    failed: 'The AI failed',
+    ready: (task: string) => `${task} ready`,
+    writing: 'Writing the answer…',
+    asking: (who: string) => `Asking ${who}…`,
+    theAi: 'the AI',
+    reasoning: 'Model reasoning',
+    answer: 'Answer',
+    steps: 'Steps',
+    noReasoning: 'This provider does not expose its reasoning — the text shows up once it starts coming out.'
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',

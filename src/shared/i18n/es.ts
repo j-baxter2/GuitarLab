@@ -628,6 +628,17 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  aiActivity: {
+    failed: 'La IA falló',
+    ready: (task: string) => `${task} lista`,
+    writing: 'Escribiendo la respuesta…',
+    asking: (who: string) => `Consultando ${who}…`,
+    theAi: 'a la IA',
+    reasoning: 'Razonamiento del modelo',
+    answer: 'Respuesta',
+    steps: 'Pasos',
+    noReasoning: 'Este proveedor no muestra el razonamiento — el texto aparece cuando empiece a salir.'
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',
