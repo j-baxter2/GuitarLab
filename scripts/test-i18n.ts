@@ -93,6 +93,9 @@ const SAME_ON_PURPOSE = new Set([
   'tone.gt1.connecting',
   'tone.gt1.connected',
   'tone.gt1.cancel',
+  // "Sugerir patch" and "Explicar" read the same in Spanish
+  'tone.tab.suggest',
+  'tone.tab.explain',
   'common.empty',
   'common.no',
   'units.hour',

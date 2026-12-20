@@ -437,6 +437,48 @@ export const en: Catalog = {
     }
   },
   tone: {
+    tab: {
+      rig: 'Your gear',
+      guitarPlaceholder: 'e.g. Ibanez JEM (made in China)',
+      processor: 'Multi-effects / processor',
+      processorPlaceholder: 'e.g. Boss GT-1',
+      output: 'Output',
+      rigSaved: 'Gear saved',
+      saveFailed: 'Could not save',
+      rigNote: (output: string) =>
+        `The suggestion is written for direct sound — the AI already makes up for the brightness and the missing real cabinet that the ${output} exposes.`,
+      patchesFor: (n: number, processor: string) => `${n} patches for ${processor}`,
+      patchFor: (processor: string) => `Suggested patch for ${processor}`,
+      yourProcessor: 'your unit',
+      suggest: 'Suggest patch',
+      regenerate: 'Generate again',
+      patchReady: 'Patch ready',
+      patchesReady: (n: number) => `${n} patches — the song changes tone partway through`,
+      aiFailed: 'Could not reach the AI',
+      emptyTitle: 'Get the tone on your unit',
+      emptyBody:
+        'The AI uses the song’s key, genre, tuning and sections, plus your guitar and unit, to build the patches block by block, with the signal chain, where each knob goes and what to put on the CTRL button.',
+      chain: 'Signal chain',
+      chainAria: (chain: string) => `Signal chain: ${chain}`,
+      chainJoin: 'to',
+      pitchTitle: 'Tuning and pitch shifter',
+      guitarIn: (tuning: string) => `guitar in ${tuning}`,
+      recordIn: (tuning: string) => `record in ${tuning}`,
+      noPitchShifter: 'no pitch shifter',
+      blocks: 'Blocks and settings',
+      masterBlock: 'PATCH LEVEL, BPM, KEY and EQ',
+      blockOn: 'on',
+      footswitch: 'Assignable footswitch',
+      listenFor: 'What to listen for in the original',
+      notes: 'Notes',
+      adviceTitle: 'Written explanation',
+      explain: 'Explain',
+      explainAgain: 'Explain again',
+      explainTitle: 'Asks the AI and keeps the explanation',
+      explainAgainTitle: 'Asks the AI again and replaces the saved explanation',
+      adviceEmpty:
+        'A running text about the tone, for when you want the why behind each setting. It is saved after the first request.'
+    },
     rigNoteGt1:
       "With a GT-1, the suggestion only uses what its manual allows — every block, type and value range is checked — and puts CTL1, the EXP pedal and the ASSIGNs to work so the whole song plays without changing patch.",
     pitchGt1: (semitones: string) =>

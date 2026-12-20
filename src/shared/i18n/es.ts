@@ -441,6 +441,48 @@ export const es: Catalog = {
     }
   },
   tone: {
+    tab: {
+      rig: 'Tu equipo',
+      guitarPlaceholder: 'ej.: Ibanez JEM (china)',
+      processor: 'Pedalera / procesador',
+      processorPlaceholder: 'ej.: Boss GT-1',
+      output: 'Salida',
+      rigSaved: 'Equipo guardado',
+      saveFailed: 'No se pudo guardar',
+      rigNote: (output: string) =>
+        `La sugerencia está escrita para sonido directo — la IA ya compensa el brillo y la falta de gabinete real que expone la salida por ${output}.`,
+      patchesFor: (n: number, processor: string) => `${n} patches para ${processor}`,
+      patchFor: (processor: string) => `Patch sugerido para ${processor}`,
+      yourProcessor: 'tu pedalera',
+      suggest: 'Sugerir patch',
+      regenerate: 'Generar de nuevo',
+      patchReady: 'Patch listo',
+      patchesReady: (n: number) => `${n} patches — la canción cambia de sonido en medio`,
+      aiFailed: 'No se pudo consultar a la IA',
+      emptyTitle: 'Saca el sonido en la pedalera',
+      emptyBody:
+        'La IA usa la tonalidad, el género, la afinación y las secciones de la canción, más tu guitarra y tu pedalera, para armar los patches bloque por bloque, con la cadena de señal, la posición de cada perilla y qué poner en el botón CTRL.',
+      chain: 'Cadena de señal',
+      chainAria: (chain: string) => `Cadena de señal: ${chain}`,
+      chainJoin: 'a',
+      pitchTitle: 'Afinación y pitch shifter',
+      guitarIn: (tuning: string) => `guitarra en ${tuning}`,
+      recordIn: (tuning: string) => `disco en ${tuning}`,
+      noPitchShifter: 'sin pitch shifter',
+      blocks: 'Bloques y ajustes',
+      masterBlock: 'PATCH LEVEL, BPM, KEY y EQ',
+      blockOn: 'encendido',
+      footswitch: 'Footswitch asignable',
+      listenFor: 'Qué escuchar en el original',
+      notes: 'Observaciones',
+      adviceTitle: 'Explicación en texto',
+      explain: 'Explicar',
+      explainAgain: 'Explicar de nuevo',
+      explainTitle: 'Consulta a la IA y guarda la explicación',
+      explainAgainTitle: 'Consulta a la IA de nuevo y reemplaza la explicación guardada',
+      adviceEmpty:
+        'Un texto corrido sobre el sonido, para cuando quieras el porqué de cada ajuste. Queda guardado después de la primera consulta.'
+    },
     rigNoteGt1:
       'Con la GT-1, la sugerencia usa solo lo que su manual permite — se comprueba cada bloque, tipo y rango de valores — y aprovecha CTL1, el pedal EXP y los ASSIGN para tocar la canción entera sin cambiar de patch.',
     pitchGt1: (semitones: string) =>

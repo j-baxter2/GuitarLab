@@ -154,6 +154,7 @@ function Knob({ param }: { param: PatchParam }): ReactNode {
  * overflowing — the whole point is that it fits on screen at a glance.
  */
 function ChainDiagram({ chain }: { chain: string[] }): ReactNode {
+  const t = useStrings().tone.tab
   if (chain.length === 0) return null
 
   const boxW = 92
@@ -173,7 +174,7 @@ function ChainDiagram({ chain }: { chain: string[] }): ReactNode {
         preserveAspectRatio="xMidYMid meet"
         style={{ height: 'auto', maxWidth: width, minWidth: Math.min(width, 420) }}
         role="img"
-        aria-label={`Cadeia de sinal: ${chain.join(' para ')}`}
+        aria-label={t.chainAria(chain.join(` ${t.chainJoin} `))}
       >
         {chain.map((label, i) => {
           const x = padding + i * (boxW + gap)
@@ -235,8 +236,7 @@ function ChainDiagram({ chain }: { chain: string[] }): ReactNode {
 /** GT-1 blocks with fixed parameters and no TYPE, named the way the editor names them. */
 const TYPELESS_BLOCKS: Record<string, string> = {
   NS: 'NOISE SUPPRESSOR',
-  'FOOT VOLUME': 'FOOT VOLUME',
-  MASTER: 'PATCH LEVEL, BPM, KEY e EQ'
+  'FOOT VOLUME': 'FOOT VOLUME'
 }
 
 function PedalCard({ block }: { block: PatchBlock }): ReactNode {
@@ -255,11 +255,13 @@ function PedalCard({ block }: { block: PatchBlock }): ReactNode {
             'h-2 w-2 shrink-0 rounded-full',
             block.enabled ? 'bg-ok' : 'bg-txt-micro'
           )}
-          title={block.enabled ? 'ligado' : t.blockStandby}
+          title={block.enabled ? t.tab.blockOn : t.blockStandby}
         />
       </div>
       <div className="mb-2.5 truncate text-[13px] font-bold" title={block.model}>
-        {block.model || TYPELESS_BLOCKS[block.slot] || '—'}
+        {block.model ||
+          (block.slot === 'MASTER' ? t.tab.masterBlock : TYPELESS_BLOCKS[block.slot]) ||
+          '—'}
       </div>
       {block.warning && <p className="text-warn -mt-1.5 mb-2 text-[10px] leading-snug">⚠ {block.warning}</p>}
       {block.params.length > 0 && (
@@ -289,15 +291,15 @@ function PitchCard({ plan, gt1 }: { plan: PitchShifterPlan; gt1: boolean }): Rea
     <NeuCard className="p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <IconTuner width={15} height={15} className="text-accent-2" />
-        <span className="gradient-text text-sm font-bold">Afinação e pitch shifter</span>
-        <Badge tone="accent">guitarra em {plan.playedTuning}</Badge>
+        <span className="gradient-text text-sm font-bold">{t.tab.pitchTitle}</span>
+        <Badge tone="accent">{t.tab.guitarIn(plan.playedTuning)}</Badge>
         {plan.recordTuning && plan.recordTuning !== plan.playedTuning && (
-          <Badge tone="info">disco em {plan.recordTuning}</Badge>
+          <Badge tone="info">{t.tab.recordIn(plan.recordTuning)}</Badge>
         )}
         <Badge tone={plan.enabled ? 'ok' : 'neutral'}>
           {plan.enabled
             ? `PS ${plan.semitones > 0 ? '+' : ''}${plan.semitones}`
-            : 'sem pitch shifter'}
+            : t.tab.noPitchShifter}
         </Badge>
       </div>
       <p className="text-txt-dim text-[12px] leading-relaxed">{plan.note}</p>
@@ -586,18 +588,19 @@ function Gt1SetupCard({ output }: { output: RigView['output'] }): ReactNode {
 
 /** The one assignable footswitch, and what this patch spends it on. */
 function CtrlCard({ ctrl }: { ctrl: NonNullable<TonePatchView['ctrl']> }): ReactNode {
+  const t = useStrings().tone
   return (
     <div className="neu-inset flex items-start gap-3 rounded-[16px] p-3">
       <span
         className="neu-raised-sm text-accent-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-[10px] font-bold"
-        title="Footswitch atribuível"
+        title={t.tab.footswitch}
       >
         CTRL
       </span>
       <div className="min-w-0">
         <div className="text-[13px] font-bold">{ctrl.target}</div>
         <p className="text-txt-dim text-[12px] leading-relaxed">{ctrl.action}</p>
-        {ctrl.when && <p className="text-txt-micro mt-0.5 text-[11px]">quando: {ctrl.when}</p>}
+        {ctrl.when && <p className="text-txt-micro mt-0.5 text-[11px]">{t.when(ctrl.when)}</p>}
       </div>
     </div>
   )
@@ -647,7 +650,7 @@ function PatchCard({
       )}
 
       <div className="neu-inset rounded-[16px] px-3 py-2">
-        <div className="micro-label mb-1.5">Cadeia de sinal</div>
+        <div className="micro-label mb-1.5">{str.tone.tab.chain}</div>
         {gt1 ? (
           <Gt1Chain patch={patch} outputLabel={str.labels.output[patch.rig.output] ?? patch.chain[patch.chain.length - 1]} />
         ) : (
@@ -657,7 +660,7 @@ function PatchCard({
 
       {patch.blocks.length > 0 && (
         <div>
-          <div className="micro-label mb-2">Blocos e ajustes</div>
+          <div className="micro-label mb-2">{str.tone.tab.blocks}</div>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {patch.blocks.map((b, i) => (
               <PedalCard key={`${b.slot}-${i}`} block={b} />
@@ -672,13 +675,13 @@ function PatchCard({
       <div className="grid gap-3 sm:grid-cols-2">
         {patch.listenFor && (
           <div className="neu-inset rounded-[16px] p-3">
-            <div className="micro-label mb-1.5">O que escutar no original</div>
+            <div className="micro-label mb-1.5">{str.tone.tab.listenFor}</div>
             <p className="text-txt-dim text-[12px] leading-relaxed">{patch.listenFor}</p>
           </div>
         )}
         {patch.notes && (
           <div className="neu-inset rounded-[16px] p-3">
-            <div className="micro-label mb-1.5">Observações</div>
+            <div className="micro-label mb-1.5">{str.tone.tab.notes}</div>
             <p className="text-txt-dim text-[12px] leading-relaxed whitespace-pre-line">{patch.notes}</p>
           </div>
         )}
@@ -750,9 +753,9 @@ export function ToneTab({
     setSavingRig(true)
     try {
       await api.gear.setRig(rig)
-      show('Equipamento salvo', 'ok')
+      show(str.tone.tab.rigSaved, 'ok')
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao salvar', 'danger')
+      show(err instanceof Error ? err.message : str.tone.tab.saveFailed, 'danger')
     } finally {
       setSavingRig(false)
     }
@@ -769,8 +772,8 @@ export function ToneTab({
         setPlan(res)
         show(
           res.patches.length > 1
-            ? `${res.patches.length} patches — a música troca de timbre no meio`
-            : 'Patch pronto',
+            ? str.tone.tab.patchesReady(res.patches.length)
+            : str.tone.tab.patchReady,
           'ok'
         )
         // the patch may have run the research first; show what it was based on
@@ -780,7 +783,7 @@ export function ToneTab({
         }
       }
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao consultar a IA', 'danger')
+      show(err instanceof Error ? err.message : str.tone.tab.aiFailed, 'danger')
     } finally {
       setLoading(false)
     }
@@ -799,7 +802,7 @@ export function ToneTab({
         )
       }
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao consultar a IA', 'danger')
+      show(err instanceof Error ? err.message : str.tone.tab.aiFailed, 'danger')
     } finally {
       setResearchLoading(false)
     }
@@ -819,7 +822,7 @@ export function ToneTab({
         })
       }
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao consultar a IA', 'danger')
+      show(err instanceof Error ? err.message : str.tone.tab.aiFailed, 'danger')
     } finally {
       setAdviceLoading(false)
     }
@@ -829,40 +832,40 @@ export function ToneTab({
     <div className="space-y-4">
       {/* the rig the suggestion is written for */}
       <NeuCard className="p-4">
-        <div className="micro-label mb-3">Seu equipamento</div>
+        <div className="micro-label mb-3">{str.tone.tab.rig}</div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[200px] flex-1">
             <NeuInput
-              label="Guitarra"
+              label={str.labels.instrument.guitar}
               value={rig.guitar}
-              placeholder="ex.: Ibanez JEM (chinesa)"
+              placeholder={str.tone.tab.guitarPlaceholder}
               onChange={(e) => setRig({ ...rig, guitar: e.target.value })}
             />
           </div>
           <div className="min-w-[200px] flex-1">
             <NeuInput
-              label="Pedaleira / processador"
+              label={str.tone.tab.processor}
               value={rig.processor}
-              placeholder="ex.: Boss GT-1"
+              placeholder={str.tone.tab.processorPlaceholder}
               onChange={(e) => setRig({ ...rig, processor: e.target.value })}
             />
           </div>
           <div className="w-52">
             <NeuSelect
-              label="Saída"
+              label={str.tone.tab.output}
               value={rig.output}
               onChange={(v) => setRig({ ...rig, output: v as RigView['output'] })}
               options={outputEntries(str.labels.output).map(([value, label]) => ({ value, label }))}
             />
           </div>
           <NeuButton onClick={saveRig} disabled={savingRig}>
-            {savingRig ? <Spinner size={14} /> : 'Salvar'}
+            {savingRig ? <Spinner size={14} /> : str.common.save}
           </NeuButton>
         </div>
         <p className="text-txt-micro mt-3 text-[11px]">
           {gt1
             ? str.tone.rigNoteGt1
-            : `A sugestão é escrita para som direto — a IA já compensa o brilho e a falta de gabinete real que a ${str.labels.output[rig.output].toLowerCase()} expõe.`}
+            : str.tone.tab.rigNote(str.labels.output[rig.output].toLowerCase())}
         </p>
       </NeuCard>
 
@@ -884,13 +887,13 @@ export function ToneTab({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="micro-label">
             {plan && plan.patches.length > 1
-              ? `${plan.patches.length} patches para ${rig.processor || 'sua pedaleira'}`
-              : `Patch sugerido para ${rig.processor || 'sua pedaleira'}`}
+              ? str.tone.tab.patchesFor(plan.patches.length, rig.processor || str.tone.tab.yourProcessor)
+              : str.tone.tab.patchFor(rig.processor || str.tone.tab.yourProcessor)}
           </div>
           <NeuButton variant="accent" onClick={suggest} disabled={loading}>
             <span className="flex items-center gap-2">
               {loading ? <Spinner size={14} /> : <IconSparkle width={15} height={15} />}
-              {plan ? 'Gerar de novo' : 'Sugerir patch'}
+              {plan ? str.tone.tab.regenerate : str.tone.tab.suggest}
             </span>
           </NeuButton>
         </div>
@@ -913,8 +916,8 @@ export function ToneTab({
         {!plan && (
           <EmptyState
             icon={<IconTone width={24} height={24} />}
-            title="Tire o timbre na pedaleira"
-            description="A IA usa o tom, gênero, afinação e os trechos da música mais a sua guitarra e pedaleira para montar os patches bloco a bloco, com a cadeia de ligação, a posição de cada knob e o que pôr no botão CTRL."
+            title={str.tone.tab.emptyTitle}
+            description={str.tone.tab.emptyBody}
           />
         )}
       </NeuCard>
@@ -940,7 +943,7 @@ export function ToneTab({
       {/* prose fallback for the nuances a patch diagram cannot carry */}
       <NeuCard className="p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="micro-label">Explicação em texto</div>
+          <div className="micro-label">{str.tone.tab.adviceTitle}</div>
           <div className="flex items-center gap-3">
             {advice && (
               <span className="text-txt-micro text-[10px]">
@@ -951,15 +954,11 @@ export function ToneTab({
             <NeuButton
               onClick={askAdvice}
               disabled={adviceLoading}
-              title={
-                advice
-                  ? 'Consulta a IA de novo e substitui a explicação salva'
-                  : 'Consulta a IA e guarda a explicação'
-              }
+              title={advice ? str.tone.tab.explainAgainTitle : str.tone.tab.explainTitle}
             >
               <span className="flex items-center gap-2">
                 {adviceLoading ? <Spinner size={14} /> : <IconTone width={15} height={15} />}
-                {advice ? 'Explicar de novo' : 'Explicar'}
+                {advice ? str.tone.tab.explainAgain : str.tone.tab.explain}
               </span>
             </NeuButton>
           </div>
@@ -972,8 +971,7 @@ export function ToneTab({
           <Markdown content={advice.content} />
         ) : (
           <p className="text-txt-micro text-[11px]">
-            Um texto corrido sobre o timbre, para quando você quiser o porquê de cada ajuste. Fica
-            salvo depois da primeira busca.
+            {str.tone.tab.adviceEmpty}
           </p>
         )}
       </NeuCard>
