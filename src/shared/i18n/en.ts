@@ -624,6 +624,15 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  practice: {
+    score: {
+      reading: 'Reading the file',
+      drawing: 'Drawing the score',
+      slowHint: 'Long arrangements take a few seconds. Show fewer tracks to speed it up.',
+      noSoundfont: 'synth without a soundfont — notation without audio',
+      track: (n: number) => `Track ${n}`
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',

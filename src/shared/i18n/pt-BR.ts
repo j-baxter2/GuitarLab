@@ -667,6 +667,17 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  practice: {
+    /** The Guitar Pro score (AlphaTabView). */
+    score: {
+      reading: 'Lendo o arquivo',
+      drawing: 'Desenhando a partitura',
+      slowHint: 'Arranjos longos levam alguns segundos. Mostre menos trilhas para acelerar.',
+      noSoundfont: 'sintetizador sem soundfont — notação sem áudio',
+      /** A track the file left unnamed. */
+      track: (n: number) => `Trilha ${n}`
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

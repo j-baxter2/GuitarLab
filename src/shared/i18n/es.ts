@@ -628,6 +628,15 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  practice: {
+    score: {
+      reading: 'Leyendo el archivo',
+      drawing: 'Dibujando la partitura',
+      slowHint: 'Los arreglos largos tardan unos segundos. Muestra menos pistas para acelerar.',
+      noSoundfont: 'sintetizador sin soundfont — notación sin audio',
+      track: (n: number) => `Pista ${n}`
+    }
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',

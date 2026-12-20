@@ -3,6 +3,7 @@ import * as alphaTab from '@coderline/alphatab'
 import soundFontUrl from '@coderline/alphatab/soundfont/sonivox.sf3?url'
 import { loadScoreRecovering } from '@shared/gp'
 import { Spinner } from '../../components/ui'
+import { useStrings } from '../../lib/i18n'
 
 export interface AlphaTabTrack {
   index: number
@@ -99,6 +100,7 @@ export const AlphaTabView = forwardRef<AlphaTabHandle, Props>(function AlphaTabV
   { fileData, preferredInstrument = 'guitar', onReady, onPositionChange, onPlayerStateChange, onError },
   ref
 ) {
+  const str = useStrings()
   const containerRef = useRef<HTMLDivElement>(null)
   /** The element that actually scrolls; must stay an ancestor of the container. */
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -360,7 +362,7 @@ export const AlphaTabView = forwardRef<AlphaTabHandle, Props>(function AlphaTabV
         const staff = t.staves[0]
         const isPercussion = Boolean(staff?.isPercussion || t.playbackInfo?.primaryChannel === 9)
         const program = t.playbackInfo?.program ?? 0
-        const name = t.name?.trim() || `Trilha ${t.index + 1}`
+        const name = t.name?.trim() || str.practice.score.track(t.index + 1)
         return {
           index: t.index,
           name,
@@ -461,11 +463,11 @@ export const AlphaTabView = forwardRef<AlphaTabHandle, Props>(function AlphaTabV
           <div className="flex flex-col items-center gap-3">
             <Spinner size={26} />
             <span className="micro-label">
-              {loading ? 'Lendo o arquivo' : 'Desenhando a partitura'}
+              {loading ? str.practice.score.reading : str.practice.score.drawing}
             </span>
             {rendering && (
               <span className="text-txt-micro max-w-[16rem] text-center text-[11px]">
-                Arranjos longos levam alguns segundos. Mostre menos trilhas para acelerar.
+                {str.practice.score.slowHint}
               </span>
             )}
           </div>
@@ -473,7 +475,7 @@ export const AlphaTabView = forwardRef<AlphaTabHandle, Props>(function AlphaTabV
       )}
       {!loading && !soundFontReady && (
         <div className="text-warn absolute top-2 right-3 z-10 text-[11px]">
-          sintetizador sem soundfont — notação sem áudio
+          {str.practice.score.noSoundfont}
         </div>
       )}
       {/*
