@@ -270,6 +270,77 @@ export const en: Catalog = {
     noSongsBody:
       'Point the app at your files and import. Tablature (.gp) and audio live in separate folders.',
     import: 'Import',
+    screen: {
+      readiness: 'set readiness',
+      noSetlist: 'No setlist',
+      deleteThis: 'Delete this setlist',
+      stats: {
+        ready: 'ready',
+        toWork: 'to work on',
+        length: 'length'
+      },
+      fromSetlist: 'In the setlist',
+      all: 'All',
+      allTab: (n: number) => `All (${n})`,
+      importing: 'Importing…',
+      importFolders: 'Import folders',
+      importPlaylist: 'Import playlist',
+      whatToday: 'What to practice today',
+      audio: 'Audio',
+      close: 'close',
+      importSummary: (label: string, created: number, matched: number, skipped: number) =>
+        `${label}: ${created} created · ${matched} matched · ${skipped} already existed`,
+      importErrors: (n: number) => ` · ${n} ${plural(n, 'error', 'errors')}`,
+      importDone: (n: number) => `Import finished — ${n} ${plural(n, 'file', 'files')} processed`,
+      importFailed: 'Import failed',
+      emptyTitle: 'Setlist empty',
+      emptyNoSongs:
+        'Import your gptabs/ and songs/ folders to get started. Guitar Pro files bring tuning, tempo and sections with them.',
+      emptyHasSongs: (all: string) =>
+        `You have songs in the library. Switch to "${all}" and add them to the setlist.`,
+      importNow: 'Import now',
+      seeAll: 'See all songs',
+      showSongs: 'Songs in the show',
+      dragHint: 'drag to reorder',
+      sortedHint: (order: string) => `sorted — switch back to "${order}" to drag`,
+      sort: 'sort',
+      orderTitle: 'The show order, the way you dragged it',
+      tuningChange: (from: string, to: string) => `tuning change: ${from} → ${to}`,
+      hasTab: 'Already has a tab — click to find another version',
+      findTab: 'Find a Guitar Pro tab (Ultimate Guitar / CifraClub)',
+      hasAudio: 'Already has audio — click to download another version',
+      findAudio: 'Download the track as wav/mp3 from archive.org',
+      removeFromSetlist: 'Remove from the setlist',
+      addToSetlist: 'Add to a setlist',
+      added: (setlist: string) => `Added to ${setlist}`,
+      removed: (song: string) => `${song} removed from the setlist`,
+      deleted: (setlist: string) => `Setlist "${setlist}" deleted — the songs stay in the library`,
+      reorderFailed: 'Could not reorder',
+      playlist: {
+        updated: (setlist: string) => `${setlist} updated: `,
+        created: (setlist: string) => `${setlist} created: `,
+        counts: (created: number, matched: number) => `${created} new, ${matched} already existed`,
+        removed: (n: number) => `, ${n} left the playlist`,
+        repeated: (n: number) => `, ${n} repeated`
+      },
+      deleteTitle: 'Delete setlist',
+      deleteBody: {
+        goes: (n: number) => ` goes, along with the ${n} ${plural(n, 'song', 'songs')} listed in it. The songs`,
+        kept: 'stay in the library',
+        end: '— only the setlist and the show order go.'
+      },
+      detail: {
+        lastPracticed: 'Last practiced',
+        tuning: 'Tuning',
+        key: 'Key',
+        tempo: 'Tempo',
+        openSong: 'Open song',
+        chordsLyrics: 'Chords & lyrics',
+        queueTitle: 'Goes to the top of today’s queue, on the Progress screen',
+        queued: 'In the practice queue',
+        enqueue: 'Add to practice queue'
+      }
+    },
     chooseFolders: 'Choose folders'
   },
 

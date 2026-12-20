@@ -295,6 +295,81 @@ export const ptBR = {
     noSongsBody:
       'Aponte para onde estão seus arquivos e importe. Tablaturas .gp e áudios ficam em pastas separadas.',
     import: 'Importar',
+    /** The setlist screen itself (SetlistScreen). */
+    screen: {
+      readiness: 'prontidão do set',
+      noSetlist: 'Sem setlist',
+      deleteThis: 'Excluir este setlist',
+      stats: {
+        ready: 'prontas',
+        toWork: 'a trabalhar',
+        length: 'duração'
+      },
+      fromSetlist: 'Do setlist',
+      all: 'Todas',
+      allTab: (n: number) => `Todas (${n})`,
+      importing: 'Importando…',
+      importFolders: 'Importar pastas',
+      importPlaylist: 'Importar playlist',
+      whatToday: 'O que treinar hoje',
+      audio: 'Áudio',
+      close: 'fechar',
+      importSummary: (label: string, created: number, matched: number, skipped: number) =>
+        `${label}: ${created} criadas · ${matched} casadas · ${skipped} já existiam`,
+      importErrors: (n: number) => ` · ${n} erros`,
+      importDone: (n: number) => `Importação concluída — ${n} arquivos processados`,
+      importFailed: 'Falha na importação',
+      emptyTitle: 'Setlist vazio',
+      emptyNoSongs:
+        'Importe suas pastas gptabs/ e songs/ para começar. Os arquivos Guitar Pro trazem afinação, andamento e seções automaticamente.',
+      emptyHasSongs: (all: string) =>
+        `Você tem músicas na biblioteca. Troque para "${all}" e adicione ao setlist.`,
+      importNow: 'Importar agora',
+      seeAll: 'Ver todas as músicas',
+      showSongs: 'Músicas do show',
+      dragHint: 'arraste para reordenar',
+      sortedHint: (order: string) => `ordenado — volte para "${order}" para arrastar`,
+      sort: 'ordenar',
+      orderTitle: 'A ordem do show, do jeito que você arrastou',
+      tuningChange: (from: string, to: string) => `troca de afinação: ${from} → ${to}`,
+      hasTab: 'Já tem tablatura — clique para buscar outra versão',
+      findTab: 'Buscar tablatura Guitar Pro (Ultimate Guitar / CifraClub)',
+      hasAudio: 'Já tem áudio — clique para baixar outra versão',
+      findAudio: 'Baixar a faixa em wav/mp3 do archive.org',
+      removeFromSetlist: 'Tirar do setlist',
+      addToSetlist: 'Adicionar a um setlist',
+      added: (setlist: string) => `Adicionada a ${setlist}`,
+      removed: (song: string) => `${song} saiu do setlist`,
+      deleted: (setlist: string) => `Setlist "${setlist}" excluído — as músicas continuam na biblioteca`,
+      reorderFailed: 'Falha ao reordenar',
+      /** The toast after a Spotify playlist import, built from these pieces. */
+      playlist: {
+        updated: (setlist: string) => `${setlist} atualizado: `,
+        created: (setlist: string) => `${setlist} criado: `,
+        counts: (created: number, matched: number) => `${created} novas, ${matched} já existiam`,
+        removed: (n: number) => `, ${n} saíram da playlist`,
+        repeated: (n: number) => `, ${n} repetidas`
+      },
+      deleteTitle: 'Excluir setlist',
+      /** Around the bold setlist name and the bold phrase. */
+      deleteBody: {
+        goes: (n: number) => ` some com as ${n} músicas que estão nele. As músicas`,
+        kept: 'continuam na biblioteca',
+        end: '— some só o setlist e a ordem do show.'
+      },
+      /** A song's expanded row. */
+      detail: {
+        lastPracticed: 'Último treino',
+        tuning: 'Afinação',
+        key: 'Tom',
+        tempo: 'Andamento',
+        openSong: 'Abrir música',
+        chordsLyrics: 'Cifra & letra',
+        queueTitle: 'Entra no topo da fila de hoje, na tela de Progresso',
+        queued: 'Na fila de estudos',
+        enqueue: 'Add à fila de estudos'
+      }
+    },
     chooseFolders: 'Escolher pastas'
   },
 

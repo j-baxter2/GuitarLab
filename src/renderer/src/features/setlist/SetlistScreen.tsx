@@ -101,6 +101,8 @@ function SourceChip({
 
 /** Expanded row detail, mirroring the Departure/Return card in the reference. */
 function SongDetail({ song }: { song: SongView }): ReactNode {
+  const str = useStrings()
+  const t = str.setlist.screen.detail
   const go = useNav((s) => s.go)
   const [queued, setQueued] = useState<boolean | null>(null)
 
@@ -118,15 +120,15 @@ function SongDetail({ song }: { song: SongView }): ReactNode {
     <div className="neu-inset mx-3.5 mb-3.5 rounded-[18px] p-4">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div>
-          <div className="micro-label mb-1">Último treino</div>
+          <div className="micro-label mb-1">{t.lastPracticed}</div>
           <div className="text-sm font-semibold">{formatRelative(song.lastPracticedAt)}</div>
         </div>
         <div>
-          <div className="micro-label mb-1">Afinação</div>
+          <div className="micro-label mb-1">{t.tuning}</div>
           <div className="text-sm font-semibold">{song.tuning?.name ?? '—'}</div>
         </div>
         <div>
-          <div className="micro-label mb-1">Tom</div>
+          <div className="micro-label mb-1">{t.key}</div>
           <div className="text-sm font-semibold">
             {song.musicalKey ?? '—'}
             {song.keySource && (
@@ -135,7 +137,7 @@ function SongDetail({ song }: { song: SongView }): ReactNode {
           </div>
         </div>
         <div>
-          <div className="micro-label mb-1">Andamento</div>
+          <div className="micro-label mb-1">{t.tempo}</div>
           <div className="text-sm font-semibold">
             {song.bpm ? `${Math.round(song.bpm)} BPM` : '—'}
             {song.bpmSource && (
@@ -146,29 +148,29 @@ function SongDetail({ song }: { song: SongView }): ReactNode {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <NeuButton onClick={() => go({ name: 'song', songId: song.id })}>Abrir música</NeuButton>
+        <NeuButton onClick={() => go({ name: 'song', songId: song.id })}>{t.openSong}</NeuButton>
         <NeuButton
           variant="accent"
           onClick={() => go({ name: 'song', songId: song.id, tab: 'estudar' })}
         >
-          Estudar
+          {str.nav.practice}
         </NeuButton>
         <NeuButton onClick={() => go({ name: 'song', songId: song.id, tab: 'cifra' })}>
-          Cifra & letra
+          {t.chordsLyrics}
         </NeuButton>
         {song.hasAudio && (
           <NeuButton onClick={() => go({ name: 'song', songId: song.id, tab: 'lab' })}>
-            Laboratório
+            {str.nav.lab}
           </NeuButton>
         )}
         <NeuButton
           variant={queued ? 'accent' : 'default'}
           onClick={toggleQueue}
-          title="Entra no topo da fila de hoje, na tela de Progresso"
+          title={t.queueTitle}
         >
           <span className="flex items-center gap-2">
             <IconClock width={14} height={14} />
-            {queued ? 'Na fila de estudos' : 'Add à fila de estudos'}
+            {queued ? t.queued : t.enqueue}
           </span>
         </NeuButton>
       </div>
@@ -195,7 +197,7 @@ function SortBar({
   const str = useStrings()
   return (
     <div className="neu-inset flex flex-wrap items-center gap-1 rounded-[16px] p-1">
-      <span className="micro-label px-1.5">ordenar</span>
+      <span className="micro-label px-1.5">{str.setlist.screen.sort}</span>
       {SORT_KEYS.map((key) => {
         const active = key === value
         return (
@@ -204,7 +206,7 @@ function SortBar({
             onClick={() => onChange(key, active && key !== 'ordem' ? flip(dir) : 'asc')}
             title={
               key === 'ordem'
-                ? 'A ordem do show, do jeito que você arrastou'
+                ? str.setlist.screen.orderTitle
                 : `${str.labels.sort[key]}: ${str.labels.sortDir[key][active ? dir : 'asc']}`
             }
             className={cx(
@@ -255,6 +257,8 @@ function SongRow({
     onDragEnd: () => void
   }
 }): ReactNode {
+  const str = useStrings()
+  const t = str.setlist.screen
   const song = item.song
   // A tuning change between consecutive songs means a guitar swap mid-set.
   const tuningChange =
@@ -281,7 +285,7 @@ function SongRow({
       {tuningChange && (
         <div className="text-warn mb-1.5 flex items-center gap-2 px-4 text-[11px] font-semibold">
           <span className="bg-warn/40 h-px flex-1" />
-          troca de afinação: {previousTuning} → {song.tuning?.name}
+          {t.tuningChange(previousTuning, song.tuning?.name ?? '')}
           <span className="bg-warn/40 h-px flex-1" />
         </div>
       )}
@@ -311,22 +315,14 @@ function SongRow({
             <div className="flex items-center gap-1.5">
               <SourceChip
                 label="GP"
-                title={
-                  song.hasGuitarPro
-                    ? 'Já tem tablatura — clique para buscar outra versão'
-                    : 'Buscar tablatura Guitar Pro (Ultimate Guitar / CifraClub)'
-                }
+                title={song.hasGuitarPro ? t.hasTab : t.findTab}
                 has={song.hasGuitarPro}
                 icon={<IconDownload width={12} height={12} />}
                 onClick={onSources}
               />
               <SourceChip
                 label="WAV"
-                title={
-                  song.hasAudio
-                    ? 'Já tem áudio — clique para baixar outra versão'
-                    : 'Baixar a faixa em wav/mp3 do archive.org'
-                }
+                title={song.hasAudio ? t.hasAudio : t.findAudio}
                 has={song.hasAudio}
                 icon={<IconWave width={12} height={12} />}
                 onClick={onSources}
@@ -344,7 +340,7 @@ function SongRow({
                 onRemove()
               }}
               className="neu-press gradient-text hover:text-danger grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-lg font-bold leading-none"
-              title="Tirar do setlist"
+              title={t.removeFromSetlist}
             >
               −
             </button>
@@ -358,11 +354,12 @@ function SongRow({
 }
 
 function ImportSummary({ report, label }: { report: ImportReport; label: string }): ReactNode {
+  const t = useStrings().setlist.screen
   return (
     <div className="text-xs">
       <div className="mb-1 font-semibold">
-        {label}: {report.created} criadas · {report.matched} casadas · {report.skipped} já existiam
-        {report.errors.length > 0 && ` · ${report.errors.length} erros`}
+        {t.importSummary(label, report.created, report.matched, report.skipped)}
+        {report.errors.length > 0 && t.importErrors(report.errors.length)}
       </div>
       <ul className="text-txt-dim space-y-0.5">
         {report.details.slice(0, 8).map((d, i) => (
@@ -447,10 +444,10 @@ export function SetlistScreen(): ReactNode {
         result.guitarPro.matched +
         result.audio.created +
         result.audio.matched
-      show(`Importação concluída — ${total} arquivos processados`, 'ok')
+      show(str.setlist.screen.importDone(total), 'ok')
       await refresh()
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha na importação', 'danger')
+      show(err instanceof Error ? err.message : str.setlist.screen.importFailed, 'danger')
     } finally {
       setImporting(false)
     }
@@ -488,20 +485,20 @@ export function SetlistScreen(): ReactNode {
     await api.setlists.addSong(setlistId, songId)
     await refresh()
     const target = setlists.find((l) => l.id === setlistId)
-    show(`Adicionada a ${target?.name ?? 'setlist'}`, 'ok')
+    show(str.setlist.screen.added(target?.name ?? 'setlist'), 'ok')
   }
 
   const removeFromSetlist = async (songId: number, title: string): Promise<void> => {
     if (!activeId) return
     await api.setlists.removeSong(activeId, songId)
     await refresh()
-    show(`${title} saiu do setlist`, 'ok')
+    show(str.setlist.screen.removed(title), 'ok')
   }
 
   const deleteSetlist = async (list: SetlistView): Promise<void> => {
     await api.setlists.remove(list.id)
     await refresh()
-    show(`Setlist "${list.name}" excluído — as músicas continuam na biblioteca`, 'ok')
+    show(str.setlist.screen.deleted(list.name), 'ok')
   }
 
   /**
@@ -523,7 +520,7 @@ export function SetlistScreen(): ReactNode {
       // positions feed the setlist readiness and tuning-change hints
       await refresh()
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao reordenar', 'danger')
+      show(err instanceof Error ? err.message : str.setlist.screen.reorderFailed, 'danger')
       await refresh()
     }
   }
@@ -569,10 +566,10 @@ export function SetlistScreen(): ReactNode {
           size={190}
           stroke={15}
           showPip={(active?.readiness ?? 0) >= 95}
-          label="prontidão do set"
+          label={str.setlist.screen.readiness}
         />
         <div className="mt-5 flex items-center gap-2">
-          <h1 className="text-2xl font-bold">{active?.name ?? 'Sem setlist'}</h1>
+          <h1 className="text-2xl font-bold">{active?.name ?? str.setlist.screen.noSetlist}</h1>
           {active && (
             <>
               <button
@@ -585,7 +582,7 @@ export function SetlistScreen(): ReactNode {
               </button>
               <button
                 onClick={() => setDeleting(active)}
-                title="Excluir este setlist"
+                title={str.setlist.screen.deleteThis}
                 className="neu-press text-txt-dim hover:text-danger grid h-8 w-8 place-items-center rounded-[10px]"
               >
                 <IconTrash width={15} height={15} />
@@ -596,7 +593,7 @@ export function SetlistScreen(): ReactNode {
         {active?.band && <Badge tone="accent">{active.band}</Badge>}
         {active && (
           <p className="text-txt-dim mt-1 text-sm">
-            {active.songCount} músicas · {formatTotalDuration(active.totalDurationMs)}
+            {str.units.songs(active.songCount)} · {formatTotalDuration(active.totalDurationMs)}
           </p>
         )}
 
@@ -623,9 +620,9 @@ export function SetlistScreen(): ReactNode {
         )}
 
         <div className="mt-6 flex w-full max-w-md items-start justify-around">
-          <Stat value={gigReady} label="prontas" />
-          <Stat value={needsWork} label="a trabalhar" />
-          <Stat value={totalMinutes} unit="min" label="duração" />
+          <Stat value={gigReady} label={str.setlist.screen.stats.ready} />
+          <Stat value={needsWork} label={str.setlist.screen.stats.toWork} />
+          <Stat value={totalMinutes} unit="min" label={str.setlist.screen.stats.length} />
         </div>
       </div>
 
@@ -635,8 +632,8 @@ export function SetlistScreen(): ReactNode {
           value={view}
           onChange={setView}
           options={[
-            { value: 'setlist', label: 'Do setlist' },
-            { value: 'todas', label: `Todas (${allSongs.length})` }
+            { value: 'setlist', label: str.setlist.screen.fromSetlist },
+            { value: 'todas', label: str.setlist.screen.allTab(allSongs.length) }
           ]}
         />
         <div className="flex flex-wrap gap-2">
@@ -655,18 +652,19 @@ export function SetlistScreen(): ReactNode {
           <NeuButton onClick={runImport} disabled={importing}>
             <span className="flex items-center gap-2">
               {importing ? <Spinner size={15} /> : <IconImport width={16} height={16} />}
-              {importing ? 'Importando…' : 'Importar pastas'}
+              {importing ? str.setlist.screen.importing : str.setlist.screen.importFolders}
             </span>
           </NeuButton>
           <NeuButton onClick={() => setShowImport(true)}>
             <span className="flex items-center gap-2">
               <IconSpotify width={16} height={16} />
-              Importar playlist
+              {str.setlist.screen.importPlaylist}
             </span>
           </NeuButton>
           <NeuButton onClick={() => go({ name: 'progress' })}>
             <span className="flex items-center gap-2">
-              <IconClock width={16} height={16} />O que treinar hoje
+              <IconClock width={16} height={16} />
+              {str.setlist.screen.whatToday}
             </span>
           </NeuButton>
         </div>
@@ -675,12 +673,12 @@ export function SetlistScreen(): ReactNode {
       {importResult && (
         <NeuCard className="mb-5 space-y-3 p-4">
           <ImportSummary report={importResult.guitarPro} label="Guitar Pro" />
-          <ImportSummary report={importResult.audio} label="Áudio" />
+          <ImportSummary report={importResult.audio} label={str.setlist.screen.audio} />
           <button
             className="text-txt-micro hover:text-txt text-xs"
             onClick={() => setImportResult(null)}
           >
-            fechar
+            {str.setlist.screen.close}
           </button>
         </NeuCard>
       )}
@@ -690,20 +688,20 @@ export function SetlistScreen(): ReactNode {
         items.length === 0 ? (
           <EmptyState
             icon={<IconSetlist width={26} height={26} />}
-            title="Setlist vazio"
+            title={str.setlist.screen.emptyTitle}
             description={
               allSongs.length === 0
-                ? 'Importe suas pastas gptabs/ e songs/ para começar. Os arquivos Guitar Pro trazem afinação, andamento e seções automaticamente.'
-                : 'Você tem músicas na biblioteca. Troque para "Todas" e adicione ao setlist.'
+                ? str.setlist.screen.emptyNoSongs
+                : str.setlist.screen.emptyHasSongs(str.setlist.screen.all)
             }
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 {allSongs.length === 0 ? (
                   <NeuButton variant="accent" onClick={runImport} disabled={importing}>
-                    Importar agora
+                    {str.setlist.screen.importNow}
                   </NeuButton>
                 ) : (
-                  <NeuButton onClick={() => setView('todas')}>Ver todas as músicas</NeuButton>
+                  <NeuButton onClick={() => setView('todas')}>{str.setlist.screen.seeAll}</NeuButton>
                 )}
                 <NeuButton onClick={() => setShowNewSong(true)}>{str.manual.newSong}</NeuButton>
               </div>
@@ -712,13 +710,13 @@ export function SetlistScreen(): ReactNode {
         ) : (
           <div className="space-y-2.5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
-              <div className="micro-label">Músicas do show</div>
+              <div className="micro-label">{str.setlist.screen.showSongs}</div>
               <div className="flex flex-wrap items-center gap-2">
                 <SortBar value={sortKey} dir={sortDir} onChange={applySort} />
                 <span className="text-txt-micro text-[10px]">
                   {draggable
-                    ? 'arraste para reordenar'
-                    : 'ordenado — volte para "ordem" para arrastar'}
+                    ? str.setlist.screen.dragHint
+                    : str.setlist.screen.sortedHint(str.labels.sort.ordem)}
                 </span>
               </div>
             </div>
@@ -803,22 +801,14 @@ export function SetlistScreen(): ReactNode {
                   {song.hasStems && <Badge tone="ok">stems</Badge>}
                   <SourceChip
                     label="GP"
-                    title={
-                      song.hasGuitarPro
-                        ? 'Já tem tablatura — clique para buscar outra versão'
-                        : 'Buscar tablatura Guitar Pro (Ultimate Guitar / CifraClub)'
-                    }
+                    title={song.hasGuitarPro ? str.setlist.screen.hasTab : str.setlist.screen.findTab}
                     has={song.hasGuitarPro}
                     icon={<IconDownload width={12} height={12} />}
                     onClick={() => setSourcesSong(song)}
                   />
                   <SourceChip
                     label="WAV"
-                    title={
-                      song.hasAudio
-                        ? 'Já tem áudio — clique para baixar outra versão'
-                        : 'Baixar a faixa em wav/mp3 do archive.org'
-                    }
+                    title={song.hasAudio ? str.setlist.screen.hasAudio : str.setlist.screen.findAudio}
                     has={song.hasAudio}
                     icon={<IconWave width={12} height={12} />}
                     onClick={() => setSourcesSong(song)}
@@ -826,7 +816,7 @@ export function SetlistScreen(): ReactNode {
                   <Badge tone={statusTone(song.status)}>{str.labels.status[song.status]}</Badge>
                   <NeuButton
                     className="gradient-text !h-8 !w-8 !px-0 !py-0 !text-lg !font-bold"
-                    title="Adicionar a um setlist"
+                    title={str.setlist.screen.addToSetlist}
                     onClick={(e) => {
                       e.stopPropagation()
                       setAddingSong(song)
@@ -863,10 +853,12 @@ export function SetlistScreen(): ReactNode {
             await refresh()
             setView('setlist')
             show(
-              `${report.setlist.name} ${report.mode === 'updated' ? 'atualizado' : 'criado'}: ` +
-                `${report.created} novas, ${report.matched} já existiam` +
-                (report.removed ? `, ${report.removed} saíram da playlist` : '') +
-                (report.skipped ? `, ${report.skipped} repetidas` : ''),
+              (report.mode === 'updated'
+                ? str.setlist.screen.playlist.updated(report.setlist.name)
+                : str.setlist.screen.playlist.created(report.setlist.name)) +
+                str.setlist.screen.playlist.counts(report.created, report.matched) +
+                (report.removed ? str.setlist.screen.playlist.removed(report.removed) : '') +
+                (report.skipped ? str.setlist.screen.playlist.repeated(report.skipped) : ''),
               'ok'
             )
           }}
@@ -892,13 +884,13 @@ export function SetlistScreen(): ReactNode {
 
       {deleting && (
         <ConfirmDialog
-          title="Excluir setlist"
+          title={str.setlist.screen.deleteTitle}
           message={
             <>
               <b>{deleting.name}</b>
-              {deleting.band ? ` (${deleting.band})` : ''} some com as {deleting.songCount} músicas
-              que estão nele. As músicas <b>continuam na biblioteca</b> — some só o setlist e a
-              ordem do show.
+              {deleting.band ? ` (${deleting.band})` : ''}
+              {str.setlist.screen.deleteBody.goes(deleting.songCount)}{' '}
+              <b>{str.setlist.screen.deleteBody.kept}</b> {str.setlist.screen.deleteBody.end}
             </>
           }
           onConfirm={() => deleteSetlist(deleting)}

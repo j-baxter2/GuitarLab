@@ -128,6 +128,11 @@ const SAME_ON_PURPOSE = new Set([
   'settings.fields.ollamaModel',
   'settings.fields.demucsSegment',
   'setup.openSettings',
+  // the setlist screen: the same words in Spanish, checked one by one
+  'setlist.screen.all',
+  'setlist.screen.importing',
+  'setlist.screen.importPlaylist',
+  'setlist.screen.sort',
   // "anterior" really is the Spanish word too
   'stage.previous',
   'setlist.import',

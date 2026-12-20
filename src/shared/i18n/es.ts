@@ -271,6 +271,77 @@ export const es: Catalog = {
     noSongsBody:
       'Apunta la aplicación a tus archivos e importa. Las tablaturas .gp y el audio van en carpetas separadas.',
     import: 'Importar',
+    screen: {
+      readiness: 'preparación del set',
+      noSetlist: 'Sin setlist',
+      deleteThis: 'Eliminar este setlist',
+      stats: {
+        ready: 'listas',
+        toWork: 'por trabajar',
+        length: 'duración'
+      },
+      fromSetlist: 'Del setlist',
+      all: 'Todas',
+      allTab: (n: number) => `Todas (${n})`,
+      importing: 'Importando…',
+      importFolders: 'Importar carpetas',
+      importPlaylist: 'Importar playlist',
+      whatToday: 'Qué estudiar hoy',
+      audio: 'Audio',
+      close: 'cerrar',
+      importSummary: (label: string, created: number, matched: number, skipped: number) =>
+        `${label}: ${created} creadas · ${matched} emparejadas · ${skipped} ya existían`,
+      importErrors: (n: number) => ` · ${n} ${plural(n, 'error', 'errores')}`,
+      importDone: (n: number) => `Importación terminada — ${n} ${plural(n, 'archivo procesado', 'archivos procesados')}`,
+      importFailed: 'La importación falló',
+      emptyTitle: 'Setlist vacío',
+      emptyNoSongs:
+        'Importa tus carpetas gptabs/ y songs/ para empezar. Los archivos de Guitar Pro traen afinación, tempo y secciones automáticamente.',
+      emptyHasSongs: (all: string) =>
+        `Tienes canciones en la biblioteca. Cambia a "${all}" y añádelas al setlist.`,
+      importNow: 'Importar ahora',
+      seeAll: 'Ver todas las canciones',
+      showSongs: 'Canciones del show',
+      dragHint: 'arrastra para reordenar',
+      sortedHint: (order: string) => `ordenado — vuelve a "${order}" para arrastrar`,
+      sort: 'ordenar',
+      orderTitle: 'El orden del show, tal como lo arrastraste',
+      tuningChange: (from: string, to: string) => `cambio de afinación: ${from} → ${to}`,
+      hasTab: 'Ya tiene tablatura — haz clic para buscar otra versión',
+      findTab: 'Buscar tablatura de Guitar Pro (Ultimate Guitar / CifraClub)',
+      hasAudio: 'Ya tiene audio — haz clic para descargar otra versión',
+      findAudio: 'Descargar la pista en wav/mp3 de archive.org',
+      removeFromSetlist: 'Quitar del setlist',
+      addToSetlist: 'Añadir a un setlist',
+      added: (setlist: string) => `Añadida a ${setlist}`,
+      removed: (song: string) => `${song} salió del setlist`,
+      deleted: (setlist: string) => `Setlist "${setlist}" eliminado — las canciones siguen en la biblioteca`,
+      reorderFailed: 'No se pudo reordenar',
+      playlist: {
+        updated: (setlist: string) => `${setlist} actualizado: `,
+        created: (setlist: string) => `${setlist} creado: `,
+        counts: (created: number, matched: number) => `${created} nuevas, ${matched} ya existían`,
+        removed: (n: number) => `, ${n} salieron de la playlist`,
+        repeated: (n: number) => `, ${n} repetidas`
+      },
+      deleteTitle: 'Eliminar setlist',
+      deleteBody: {
+        goes: (n: number) => ` desaparece con las ${n} canciones que tiene. Las canciones`,
+        kept: 'siguen en la biblioteca',
+        end: '— solo desaparecen el setlist y el orden del show.'
+      },
+      detail: {
+        lastPracticed: 'Última práctica',
+        tuning: 'Afinación',
+        key: 'Tonalidad',
+        tempo: 'Tempo',
+        openSong: 'Abrir canción',
+        chordsLyrics: 'Acordes y letra',
+        queueTitle: 'Entra arriba de la cola de hoy, en la pantalla de Progreso',
+        queued: 'En la cola de estudio',
+        enqueue: 'Añadir a la cola de estudio'
+      }
+    },
     chooseFolders: 'Elegir carpetas'
   },
 
