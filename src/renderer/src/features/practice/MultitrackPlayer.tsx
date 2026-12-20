@@ -13,6 +13,7 @@ import { ChordHud } from './ChordHud'
 import { createMetronome, type Metronome } from './metronome'
 import { createStretcher, type SoundTouchNode } from './stretcher'
 import { api } from '../../lib/api'
+import { useStrings } from '../../lib/i18n'
 import type { ChordMapView, MediaAssetView, SongView } from '@shared/types'
 import { mergeChordSpans } from '@shared/chords'
 import {
@@ -289,6 +290,7 @@ export function MultitrackPlayer({
   song: SongView
   media: MediaAssetView[]
 }): ReactNode {
+  const str = useStrings()
   const [tracks, setTracks] = useState<LoadedTrack[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingLabel, setLoadingLabel] = useState('')
@@ -786,9 +788,9 @@ export function MultitrackPlayer({
       <div className="grid h-full place-items-center">
         <div className="flex flex-col items-center gap-3">
           <Spinner size={24} />
-          <span className="micro-label">Decodificando {loadingLabel}</span>
+          <span className="micro-label">{str.practice.mixer.decoding(loadingLabel)}</span>
           <span className="text-txt-micro text-[11px]">
-            As faixas são carregadas inteiras para tocarem em sincronia.
+            {str.practice.mixer.loadNote}
           </span>
         </div>
       </div>
@@ -799,7 +801,7 @@ export function MultitrackPlayer({
     return (
       <div className="grid h-full place-items-center px-6 text-center">
         <div>
-          <p className="text-danger mb-1 text-sm font-semibold">Não consegui carregar as faixas</p>
+          <p className="text-danger mb-1 text-sm font-semibold">{str.practice.mixer.loadFailed}</p>
           <p className="text-txt-micro text-[11px]">{error}</p>
         </div>
       </div>
@@ -840,20 +842,20 @@ export function MultitrackPlayer({
       {/* transport */}
       <div className="flex flex-wrap items-center gap-3">
         <IconButton
-          title={playing ? 'Pausar' : 'Tocar'}
+          title={playing ? str.practice.mixer.pause : str.practice.mixer.play}
           onClick={playing ? pause : play}
           active={playing}
         >
           {playing ? <IconPause width={16} height={16} /> : <IconPlay width={16} height={16} />}
         </IconButton>
-        <IconButton title="Parar" onClick={stop}>
+        <IconButton title={str.practice.mixer.stop} onClick={stop}>
           <IconStop width={16} height={16} />
         </IconButton>
         <IconButton
           title={
             markA !== null && markB !== null
-              ? `Repetir o trecho A–B (${formatTime(markA)}–${formatTime(markB)})`
-              : 'Repetir a música inteira'
+              ? str.practice.mixer.loopAB(formatTime(markA), formatTime(markB))
+              : str.practice.mixer.loopAll
           }
           onClick={() => setLooping((v) => !v)}
           active={looping}
@@ -863,10 +865,11 @@ export function MultitrackPlayer({
         <IconButton
           title={
             grid
-              ? `Metrônomo em ${Math.round(grid.bpm)} bpm (${
-                  grid.source === 'analysis' ? 'batidas do laboratório' : 'grade do bpm'
-                })`
-              : 'Sem andamento detectado — rode a análise de ritmo no laboratório'
+              ? str.practice.mixer.metronomeAt(
+                  Math.round(grid.bpm),
+                  grid.source === 'analysis' ? str.practice.mixer.beatsFromLab : str.practice.mixer.bpmGrid
+                )
+              : str.practice.mixer.noTempo
           }
           onClick={() => setMetronomeOn((v) => !v)}
           active={metronomeOn}
@@ -883,7 +886,7 @@ export function MultitrackPlayer({
             value={metronomeVolume}
             onChange={(e) => setMetronomeVolume(Number.parseFloat(e.target.value))}
             className="accent-accent-2 w-16"
-            title="Volume do metrônomo"
+            title={str.practice.mixer.metronomeVolume}
           />
         )}
 
@@ -895,12 +898,12 @@ export function MultitrackPlayer({
         <div className="ml-auto flex items-center gap-2">
           {anySolo && (
             <NeuButton className="!px-3 !py-1.5 !text-[11px]" onClick={() => setSoloed(new Set())}>
-              limpar solo
+              {str.practice.mixer.clearSolo}
             </NeuButton>
           )}
           {muted.size > 0 && (
             <NeuButton className="!px-3 !py-1.5 !text-[11px]" onClick={() => setMuted(new Set())}>
-              tirar mudos
+              {str.practice.mixer.unmuteAll}
             </NeuButton>
           )}
         </div>
@@ -909,7 +912,7 @@ export function MultitrackPlayer({
       {/* speed, pitch and the A/B loop */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-1.5">
-          <span className="micro-label">velocidade</span>
+          <span className="micro-label">{str.practice.mixer.speed}</span>
           <div className="neu-inset flex items-center gap-1 rounded-[12px] p-1">
             {SPEEDS.map((value) => (
               <button
@@ -919,7 +922,7 @@ export function MultitrackPlayer({
                   'rounded-[8px] px-2 py-1 text-[11px] font-bold tabular-nums transition-all',
                   speed === value ? 'neu-raised-sm gradient-text' : 'text-txt-micro hover:text-txt-dim'
                 )}
-                title={`Tocar a ${Math.round(value * 100)}% do andamento original`}
+                title={str.practice.mixer.speedTitle(Math.round(value * 100))}
               >
                 {Math.round(value * 100)}
               </button>
@@ -928,13 +931,13 @@ export function MultitrackPlayer({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="micro-label">tom</span>
+          <span className="micro-label">{str.practice.mixer.pitch}</span>
           <div className="neu-inset flex items-center gap-1 rounded-[12px] px-1.5 py-1">
             <button
               onClick={() => setPitch((v) => Math.max(-12, v - 1))}
               disabled={!stretcherReady}
               className="gradient-text grid h-6 w-6 place-items-center rounded-[8px] text-base font-bold disabled:opacity-30"
-              title="Descer meio tom"
+              title={str.practice.mixer.down}
             >
               −
             </button>
@@ -942,22 +945,22 @@ export function MultitrackPlayer({
               onClick={() => setPitch(0)}
               disabled={!stretcherReady}
               className="w-16 text-center text-[11px] font-semibold tabular-nums disabled:opacity-40"
-              title="Voltar ao tom original"
+              title={str.practice.mixer.reset}
             >
-              {pitch > 0 ? `+${pitch}` : pitch} semi
+              {str.practice.mixer.semitones(pitch)}
             </button>
             <button
               onClick={() => setPitch((v) => Math.min(12, v + 1))}
               disabled={!stretcherReady}
               className="gradient-text grid h-6 w-6 place-items-center rounded-[8px] text-base font-bold disabled:opacity-30"
-              title="Subir meio tom"
+              title={str.practice.mixer.up}
             >
               +
             </button>
           </div>
           {!stretcherReady && (
-            <span className="text-txt-micro text-[10px]" title="O worklet de time-stretch não carregou">
-              tom fixo
+            <span className="text-txt-micro text-[10px]" title={str.practice.mixer.fixedPitchTitle}>
+              {str.practice.mixer.fixedPitch}
             </span>
           )}
         </div>
@@ -967,20 +970,20 @@ export function MultitrackPlayer({
           <NeuButton
             className="!px-2.5 !py-1.5 !text-[11px] tabular-nums"
             onClick={() => setMark('a')}
-            title="Marcar o início do trecho aqui"
+            title={str.practice.mixer.markA}
           >
             A {markA !== null ? formatTime(markA) : '—'}
           </NeuButton>
           <NeuButton
             className="!px-2.5 !py-1.5 !text-[11px] tabular-nums"
             onClick={() => setMark('b')}
-            title="Marcar o fim do trecho aqui"
+            title={str.practice.mixer.markB}
           >
             B {markB !== null ? formatTime(markB) : '—'}
           </NeuButton>
           {(markA !== null || markB !== null) && (
             <NeuButton className="!px-2.5 !py-1.5 !text-[11px]" onClick={clearMarks}>
-              limpar
+              {str.practice.mixer.clear}
             </NeuButton>
           )}
           <button
@@ -992,8 +995,8 @@ export function MultitrackPlayer({
             )}
             title={
               grid
-                ? 'Encaixar as marcações na batida mais próxima'
-                : 'Precisa do andamento detectado para encaixar na batida'
+                ? str.practice.mixer.snapTitle
+                : str.practice.mixer.snapNeedsTempo
             }
           >
             snap
@@ -1024,7 +1027,7 @@ export function MultitrackPlayer({
                   {track.label}
                 </div>
                 <div className="text-txt-micro text-[9px]">
-                  {track.isOriginal ? 'arraste p/ marcar A–B' : formatTime(track.buffer.duration)}
+                  {track.isOriginal ? str.practice.mixer.dragHint : formatTime(track.buffer.duration)}
                 </div>
               </div>
 
@@ -1034,7 +1037,7 @@ export function MultitrackPlayer({
                   'h-6 w-6 shrink-0 rounded-[7px] text-[10px] font-bold',
                   isMuted ? 'bg-danger text-void' : 'neu-press text-txt-micro'
                 )}
-                title="Mudo"
+                title={str.practice.mixer.mute}
               >
                 M
               </button>
@@ -1069,7 +1072,7 @@ export function MultitrackPlayer({
                   setVolumes((v) => ({ ...v, [track.id]: Number.parseFloat(e.target.value) }))
                 }
                 className="accent-accent-2 w-16 shrink-0"
-                title="Volume"
+                title={str.practice.mixer.volume}
               />
             </div>
           )

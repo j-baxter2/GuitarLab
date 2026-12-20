@@ -624,6 +624,42 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  practice: {
+    mixer: {
+      decoding: (label: string) => `Decoding ${label}`,
+      loadNote: 'Tracks are loaded in full so they play in sync.',
+      loadFailed: 'Could not load the tracks',
+      play: 'Play',
+      pause: 'Pause',
+      stop: 'Stop',
+      loopAB: (a: string, b: string) => `Loop A–B (${a}–${b})`,
+      loopAll: 'Loop the whole song',
+      metronomeAt: (bpm: number, source: string) => `Metronome at ${bpm} bpm (${source})`,
+      beatsFromLab: 'beats from the lab',
+      bpmGrid: 'bpm grid',
+      noTempo: 'No tempo detected — run the rhythm analysis in the lab',
+      metronomeVolume: 'Metronome volume',
+      clearSolo: 'clear solo',
+      unmuteAll: 'unmute all',
+      speed: 'speed',
+      speedTitle: (percent: number) => `Play at ${percent}% of the original tempo`,
+      pitch: 'pitch',
+      down: 'Down a half step',
+      up: 'Up a half step',
+      reset: 'Back to the original pitch',
+      semitones: (n: number) => `${n > 0 ? `+${n}` : n} semi`,
+      fixedPitch: 'fixed pitch',
+      fixedPitchTitle: 'The time-stretch worklet did not load',
+      markA: 'Mark the start of the section here',
+      markB: 'Mark the end of the section here',
+      clear: 'clear',
+      snapTitle: 'Snap the marks to the nearest beat',
+      snapNeedsTempo: 'Needs a detected tempo to snap to the beat',
+      dragHint: 'drag to mark A–B',
+      mute: 'Mute',
+      volume: 'Volume'
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',

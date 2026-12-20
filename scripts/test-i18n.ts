@@ -98,6 +98,9 @@ const SAME_ON_PURPOSE = new Set([
   'units.hour',
   'units.minute',
   'units.bpm',
+  // the stems player: "Volume" in English, "Pausar" in Spanish
+  'practice.mixer.volume',
+  'practice.mixer.pause',
   'nav.setlist',
   'nav.settings',
   'nav.tuner',

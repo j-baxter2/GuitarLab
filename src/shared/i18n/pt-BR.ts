@@ -667,6 +667,43 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  practice: {
+    /** The stems player (MultitrackPlayer). */
+    mixer: {
+      decoding: (label: string) => `Decodificando ${label}`,
+      loadNote: 'As faixas são carregadas inteiras para tocarem em sincronia.',
+      loadFailed: 'Não consegui carregar as faixas',
+      play: 'Tocar',
+      pause: 'Pausar',
+      stop: 'Parar',
+      loopAB: (a: string, b: string) => `Repetir o trecho A–B (${a}–${b})`,
+      loopAll: 'Repetir a música inteira',
+      metronomeAt: (bpm: number, source: string) => `Metrônomo em ${bpm} bpm (${source})`,
+      beatsFromLab: 'batidas do laboratório',
+      bpmGrid: 'grade do bpm',
+      noTempo: 'Sem andamento detectado — rode a análise de ritmo no laboratório',
+      metronomeVolume: 'Volume do metrônomo',
+      clearSolo: 'limpar solo',
+      unmuteAll: 'tirar mudos',
+      speed: 'velocidade',
+      speedTitle: (percent: number) => `Tocar a ${percent}% do andamento original`,
+      pitch: 'tom',
+      down: 'Descer meio tom',
+      up: 'Subir meio tom',
+      reset: 'Voltar ao tom original',
+      semitones: (n: number) => `${n > 0 ? `+${n}` : n} semi`,
+      fixedPitch: 'tom fixo',
+      fixedPitchTitle: 'O worklet de time-stretch não carregou',
+      markA: 'Marcar o início do trecho aqui',
+      markB: 'Marcar o fim do trecho aqui',
+      clear: 'limpar',
+      snapTitle: 'Encaixar as marcações na batida mais próxima',
+      snapNeedsTempo: 'Precisa do andamento detectado para encaixar na batida',
+      dragHint: 'arraste p/ marcar A–B',
+      mute: 'Mudo',
+      volume: 'Volume'
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

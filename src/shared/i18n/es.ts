@@ -628,6 +628,42 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  practice: {
+    mixer: {
+      decoding: (label: string) => `Decodificando ${label}`,
+      loadNote: 'Las pistas se cargan completas para sonar en sincronía.',
+      loadFailed: 'No se pudieron cargar las pistas',
+      play: 'Reproducir',
+      pause: 'Pausar',
+      stop: 'Detener',
+      loopAB: (a: string, b: string) => `Repetir la sección A–B (${a}–${b})`,
+      loopAll: 'Repetir la canción entera',
+      metronomeAt: (bpm: number, source: string) => `Metrónomo a ${bpm} bpm (${source})`,
+      beatsFromLab: 'tiempos del laboratorio',
+      bpmGrid: 'cuadrícula del bpm',
+      noTempo: 'No se detectó el tempo — ejecuta el análisis de ritmo en el laboratorio',
+      metronomeVolume: 'Volumen del metrónomo',
+      clearSolo: 'quitar solo',
+      unmuteAll: 'quitar silencios',
+      speed: 'velocidad',
+      speedTitle: (percent: number) => `Reproducir al ${percent}% del tempo original`,
+      pitch: 'tono',
+      down: 'Bajar medio tono',
+      up: 'Subir medio tono',
+      reset: 'Volver al tono original',
+      semitones: (n: number) => `${n > 0 ? `+${n}` : n} semi`,
+      fixedPitch: 'tono fijo',
+      fixedPitchTitle: 'El worklet de time-stretch no cargó',
+      markA: 'Marcar aquí el inicio de la sección',
+      markB: 'Marcar aquí el final de la sección',
+      clear: 'quitar',
+      snapTitle: 'Ajustar las marcas al tiempo más cercano',
+      snapNeedsTempo: 'Necesita el tempo detectado para ajustar al tiempo',
+      dragHint: 'arrastra para marcar A–B',
+      mute: 'Silenciar',
+      volume: 'Volumen'
+    }
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',
