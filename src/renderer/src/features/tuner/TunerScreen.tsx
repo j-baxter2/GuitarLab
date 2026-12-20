@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { PitchDetector } from 'pitchy'
 import { NeuCard, NeuButton, NeuSelect, Badge, cx } from '../../components/ui'
 import { api } from '../../lib/api'
+import { useStrings } from '../../lib/i18n'
 import type { TuningView, SongView } from '@shared/types'
 import { planPitchShifter } from '@shared/tuning'
+import type { Catalog } from '@shared/i18n/catalogs'
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 
@@ -34,13 +36,14 @@ const INPUT_KEY = 'guitarlab.tuner.inputDeviceId'
  * with no names. Numbering them keeps the select usable in that state instead
  * of showing a column of blanks.
  */
-function deviceLabel(device: MediaDeviceInfo, index: number): string {
+function deviceLabel(device: MediaDeviceInfo, index: number, str: Catalog['tuner']): string {
   if (device.label) return device.label
-  if (device.deviceId === 'default') return 'Dispositivo padrão'
-  return `Entrada ${index + 1}`
+  if (device.deviceId === 'default') return str.defaultDevice
+  return str.inputN(index + 1)
 }
 
 export function TunerScreen({ songId }: { songId?: number }): ReactNode {
+  const str = useStrings()
   const [listening, setListening] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pitch, setPitch] = useState<{ freq: number; clarity: number } | null>(null)
@@ -156,9 +159,7 @@ export function TunerScreen({ songId }: { songId?: number }): ReactNode {
       setListening(true)
     } catch (err) {
       setError(
-        err instanceof Error
-          ? `Não consegui acessar o microfone: ${err.message}`
-          : 'Não consegui acessar o microfone'
+        err instanceof Error ? str.tuner.micFailedDetail(err.message) : str.tuner.micFailed
       )
     }
   }
@@ -222,26 +223,26 @@ export function TunerScreen({ songId }: { songId?: number }): ReactNode {
     <div className="scroll-area h-full px-6 pb-4">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Afinador</h1>
+          <h1 className="text-xl font-bold">{str.nav.tuner}</h1>
           {song && <p className="text-txt-dim text-sm">{song.title}</p>}
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-60">
             <NeuSelect
-              label="entrada de áudio"
+              label={str.tuner.inputLabel}
               value={deviceId}
               onChange={pickDevice}
               options={[
-                { value: '', label: 'Padrão do sistema' },
+                { value: '', label: str.tuner.systemDefault },
                 ...devices
                   .filter((d) => d.deviceId !== 'default')
-                  .map((d, i) => ({ value: d.deviceId, label: deviceLabel(d, i) }))
+                  .map((d, i) => ({ value: d.deviceId, label: deviceLabel(d, i, str.tuner) }))
               ]}
             />
           </div>
           <div className="w-64">
             <NeuSelect
-              label="afinação"
+              label={str.tuner.tuningLabel}
               value={tuningId}
               onChange={setTuningId}
               options={tunings.map((t) => ({
@@ -255,14 +256,14 @@ export function TunerScreen({ songId }: { songId?: number }): ReactNode {
 
       {devices.length > 0 && !devices.some((d) => d.label) && (
         <p className="text-txt-micro mb-4 text-[11px]">
-          Os nomes dos dispositivos só aparecem depois de liberar o microfone uma vez.
+          {str.tuner.namesHint}
         </p>
       )}
 
       {pitchPlan?.enabled && playedTuning && (
         <NeuCard className="mb-4 flex flex-wrap items-center gap-3 p-4">
           <span className="gradient-text shrink-0 text-[13px] font-bold">
-            Dá para ficar em {pitchPlan.playedTuning}
+            {str.tuner.canStay(pitchPlan.playedTuning)}
           </span>
           <p className="text-txt-dim min-w-[240px] flex-1 text-[12px] leading-relaxed">
             {pitchPlan.note}
@@ -272,8 +273,8 @@ export function TunerScreen({ songId }: { songId?: number }): ReactNode {
             onClick={() => setTuningId(String(onRecordTuning ? playedTuning.id : song?.tuning?.id))}
           >
             {onRecordTuning
-              ? `afinar em ${playedTuning.name}`
-              : `afinar como o disco (${song?.tuning?.name})`}
+              ? str.tuner.tuneTo(playedTuning.name)
+              : str.tuner.tuneLikeRecord(song?.tuning?.name ?? '')}
           </NeuButton>
         </NeuCard>
       )}
@@ -313,15 +314,15 @@ export function TunerScreen({ songId }: { songId?: number }): ReactNode {
           {nearestString?.name ?? detected?.name ?? '—'}
         </div>
         <div className="text-txt-dim mt-2 text-sm tabular-nums">
-          {pitch ? `${pitch.freq.toFixed(1)} Hz · ${cents > 0 ? '+' : ''}${cents} cents` : 'toque uma corda'}
+          {pitch ? `${pitch.freq.toFixed(1)} Hz · ${cents > 0 ? '+' : ''}${cents} cents` : str.tuner.playString}
         </div>
 
         <div className="mt-6">
           {listening ? (
-            <NeuButton onClick={stop}>Parar</NeuButton>
+            <NeuButton onClick={stop}>{str.tuner.stop}</NeuButton>
           ) : (
             <NeuButton variant="accent" onClick={start}>
-              Ligar microfone
+              {str.tuner.start}
             </NeuButton>
           )}
         </div>
@@ -350,13 +351,13 @@ export function TunerScreen({ songId }: { songId?: number }): ReactNode {
                   >
                     {s.replace(/\d+$/, '')}
                   </span>
-                  <span className="text-txt-micro text-[9px]">{i + 1}ª</span>
+                  <span className="text-txt-micro text-[9px]">{str.tuner.stringN(i + 1)}</span>
                 </div>
               )
             })}
           </div>
           <p className="text-txt-micro mt-4 text-center text-[11px]">
-            Ordem da corda mais grave para a mais aguda. Verde quando estiver a menos de 5 cents.
+            {str.tuner.order}
           </p>
         </NeuCard>
       )}

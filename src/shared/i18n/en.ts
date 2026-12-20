@@ -624,6 +624,25 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  tuner: {
+    inputLabel: 'audio input',
+    systemDefault: 'System default',
+    defaultDevice: 'Default device',
+    inputN: (n: number) => `Input ${n}`,
+    tuningLabel: 'tuning',
+    namesHint: 'Device names only show up after you allow the microphone once.',
+    canStay: (tuning: string) => `You can stay in ${tuning}`,
+    tuneTo: (tuning: string) => `tune to ${tuning}`,
+    tuneLikeRecord: (tuning: string) => `tune like the record (${tuning})`,
+    playString: 'play a string',
+    stop: 'Stop',
+    start: 'Turn on microphone',
+    micFailed: 'Could not access the microphone',
+    micFailedDetail: (detail: string) => `Could not access the microphone: ${detail}`,
+    stringN: (n: number) =>
+      `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`,
+    order: 'Strings run from lowest to highest. Green when within 5 cents.'
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',

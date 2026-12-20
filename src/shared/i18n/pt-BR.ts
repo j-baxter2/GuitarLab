@@ -667,6 +667,25 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  tuner: {
+    inputLabel: 'entrada de áudio',
+    systemDefault: 'Padrão do sistema',
+    defaultDevice: 'Dispositivo padrão',
+    inputN: (n: number) => `Entrada ${n}`,
+    tuningLabel: 'afinação',
+    namesHint: 'Os nomes dos dispositivos só aparecem depois de liberar o microfone uma vez.',
+    canStay: (tuning: string) => `Dá para ficar em ${tuning}`,
+    tuneTo: (tuning: string) => `afinar em ${tuning}`,
+    tuneLikeRecord: (tuning: string) => `afinar como o disco (${tuning})`,
+    playString: 'toque uma corda',
+    stop: 'Parar',
+    start: 'Ligar microfone',
+    micFailed: 'Não consegui acessar o microfone',
+    micFailedDetail: (detail: string) => `Não consegui acessar o microfone: ${detail}`,
+    /** The string's number under its note, counted from the lowest. */
+    stringN: (n: number) => `${n}ª`,
+    order: 'Ordem da corda mais grave para a mais aguda. Verde quando estiver a menos de 5 cents.'
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',

@@ -628,6 +628,24 @@ export const es: Catalog = {
         'El stem de Demucs trae algo de filtración y el disco fue mezclado y masterizado, así que usa la sugerencia como dirección y confirma de oído. Esto mide el equilibrio de frecuencias: ganancia, compresión y ambiente los ajustas comparando los dos sonando.'
     }
   },
+  tuner: {
+    inputLabel: 'entrada de audio',
+    systemDefault: 'Predeterminado del sistema',
+    defaultDevice: 'Dispositivo predeterminado',
+    inputN: (n: number) => `Entrada ${n}`,
+    tuningLabel: 'afinación',
+    namesHint: 'Los nombres de los dispositivos solo aparecen después de permitir el micrófono una vez.',
+    canStay: (tuning: string) => `Puedes quedarte en ${tuning}`,
+    tuneTo: (tuning: string) => `afinar en ${tuning}`,
+    tuneLikeRecord: (tuning: string) => `afinar como el disco (${tuning})`,
+    playString: 'toca una cuerda',
+    stop: 'Detener',
+    start: 'Activar micrófono',
+    micFailed: 'No se pudo acceder al micrófono',
+    micFailedDetail: (detail: string) => `No se pudo acceder al micrófono: ${detail}`,
+    stringN: (n: number) => `${n}ª`,
+    order: 'Orden de la cuerda más grave a la más aguda. Verde cuando esté a menos de 5 cents.'
+  },
   update: {
     available: (version: string) => `Versión ${version} disponible`,
     download: 'Descargar',
