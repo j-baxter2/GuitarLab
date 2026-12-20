@@ -624,6 +624,122 @@ export const en: Catalog = {
         'A Demucs stem carries some bleed and the record was mixed and mastered, so take the suggestion as a direction and confirm by ear. This measures frequency balance: gain, compression and ambience you match by comparing the two playing.'
     }
   },
+  song: {
+    hub: {
+      tabs: {
+        visao: { label: 'Overview', hint: 'Status by section' },
+        estudar: { label: 'Tab', hint: 'Guitar Pro with a player' },
+        stems: { label: 'Stems', hint: 'Separated tracks' },
+        video: { label: 'Videos', hint: 'Lessons and backing tracks' },
+        cifra: { label: 'Chords & Lyrics', hint: 'Chords and lyrics' },
+        timbre: { label: 'Tone', hint: 'Settings for your rig' },
+        afinador: { label: 'Tuner', hint: 'This song’s tuning' },
+        lab: { label: 'Lab', hint: 'Separate and analyze' },
+        dados: { label: 'Details', hint: 'Key, tempo, files' }
+      },
+      noGp: 'no GP',
+      noStems: 'no stems',
+      noAudio: 'no audio',
+      noArtist: 'no artist',
+      queueTitle: 'Today’s queue is on the Progress screen',
+      queued: 'In the practice queue',
+      enqueue: 'Add to practice queue',
+      left: 'Removed from the practice queue',
+      backToSetlist: 'Back to the setlist',
+      capo: (n: number) => `capo ${n}`,
+      summary: (duration: string, sections: number, lastPracticed: string) =>
+        `${duration} · ${sections} ${plural(sections, 'section', 'sections')} · last practiced ${lastPracticed}`,
+      openTab: 'Open the tab',
+      playStems: 'Play with the stems',
+      chordsLyrics: 'Chords & lyrics'
+    },
+    progress: {
+      title: 'Progress by section',
+      wholeSong: 'Whole song',
+      enqueue: 'Add to practice queue',
+      dequeue: 'Remove from practice queue',
+      best: 'Fastest tempo played clean',
+      help: {
+        start: 'The',
+        end: 'in front of each row sends that section to today’s practice queue, in Progress. The percentages count the guitar only.'
+      }
+    },
+    videos: {
+      quota: 'YouTube quota:',
+      quotaLeft: (used: number, limit: number) => `searches left today (${used}/${limit} units)`,
+      searchAll: 'Find the 3 versions',
+      searchAllTitle: 'One search per type — uses 3 searches of the quota',
+      found: (n: number) => `Found ${n} ${plural(n, 'video', 'videos')}`,
+      searchFailed: 'Search failed',
+      added: 'Video added',
+      playHere: 'Play it here',
+      confirmed: 'confirmed',
+      searchOne: 'search just this one',
+      searchBrowser: 'search in the browser',
+      noneTitle: 'No videos yet',
+      noneBody:
+        'Find the three versions above, or paste the URL of a video you already know — pasting uses no quota.',
+      manualTitle: 'Add by hand (uses no quota)',
+      pasteUrl: 'Paste the YouTube URL here',
+      all: (n: number) => `All videos (${n})`,
+      openOnYoutube: 'Open on YouTube'
+    },
+    chart: {
+      chords: 'Chords',
+      fromChords: 'Build from the chords',
+      noChords: 'No chord chart',
+      noChordsBody: 'Paste from any chord site and the AI converts it to ChordPro.',
+      lyrics: 'Lyrics',
+      synced: 'synced',
+      fetchLyrics: 'Search LRCLIB',
+      noLyrics: 'No lyrics',
+      noLyricsBody: 'LRCLIB is free and needs no key.',
+      lyricsSynced: 'Synced lyrics found on LRCLIB',
+      lyricsPlain: 'Plain lyrics found',
+      editingChords: 'Editing chords',
+      editingLyrics: 'Editing lyrics',
+      cleanWithAi: 'Clean up with AI',
+      pasteChords: (button: string) =>
+        `Paste the chord chart here (from any site) and click "${button}" to turn it into ChordPro`,
+      pasteLyrics: 'Paste the lyrics here',
+      converted: (provider: string) => `Converted to ChordPro via ${provider}`,
+      convertFailed: 'Conversion failed',
+      cannotBuild: 'Could not build a chord chart from this data',
+      builtCheck: 'Chord chart built — check it before saving over the current one',
+      builtWith: (lines: number) =>
+        `Chord chart built with ${lines} ${plural(lines, 'line', 'lines')} of synced lyrics`,
+      builtGrid: 'Chord grid built — the lyrics had no timing',
+      buildFailed: 'Could not build the chord chart',
+      saved: 'Saved'
+    },
+    data: {
+      title: 'Song details',
+      fields: {
+        title: 'title',
+        key: 'key',
+        timeSignature: 'time signature',
+        tuning: 'tuning',
+        noTuning: '— none —',
+        capo: 'capo',
+        notes: 'notes'
+      },
+      sections: (n: number) => `Sections (${n})`,
+      byAi: (n: number) => `${n} by AI`,
+      bars: (from: number, to: number) => `b. ${from}–${to}`,
+      noPosition: 'no position',
+      noSections:
+        'No sections. Guitar Pro files with markers create sections on their own — when the file has none, the AI can work out the song’s structure.',
+      againHint: 'Searching again replaces these sections and the progress marked on them.',
+      firstHint: 'Sections become the loop buttons in the player and the progress rows.',
+      again: 'Search again',
+      fetch: 'Find sections with AI',
+      replaceConfirm: (n: number) =>
+        `This replaces the song’s ${n} current ${plural(n, 'section', 'sections')} and the progress marked on each. Continue?`,
+      sectionsSaved: (n: number) => `${n} ${plural(n, 'section', 'sections')} saved`,
+      aiFailed: 'Could not reach the AI',
+      files: (n: number) => `Files (${n})`
+    }
+  },
   update: {
     available: (version: string) => `Version ${version} available`,
     download: 'Download',

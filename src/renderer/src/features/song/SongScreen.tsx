@@ -114,10 +114,10 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
     try {
       const res = await api.youtube.search(song.id, roles)
       if ('error' in res && res.error) show(res.error, res.videos.length ? 'warn' : 'danger')
-      else show(`Encontrados ${res.videos.length} vídeos`, 'ok')
+      else show(str.song.videos.found(res.videos.length), 'ok')
       await refresh()
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha na busca', 'danger')
+      show(err instanceof Error ? err.message : str.song.videos.searchFailed, 'danger')
     } finally {
       setSearching(null)
     }
@@ -128,7 +128,7 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
     const res = await api.youtube.addManual(song.id, manualUrl, manualRole)
     if (isError(res)) show(res.error, 'danger')
     else {
-      show('Vídeo adicionado', 'ok')
+      show(str.song.videos.added, 'ok')
       setManualUrl('')
       await refresh()
     }
@@ -145,19 +145,19 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
         <div className="text-txt-dim text-xs">
           {quota && (
             <>
-              Cota do YouTube: <span className="text-txt font-semibold">{quota.searchesLeft}</span>{' '}
-              buscas restantes hoje ({quota.used}/{quota.limit} unidades)
+              {str.song.videos.quota} <span className="text-txt font-semibold">{quota.searchesLeft}</span>{' '}
+              {str.song.videos.quotaLeft(quota.used, quota.limit)}
             </>
           )}
         </div>
         <NeuButton
           onClick={() => void runSearch()}
           disabled={searching !== null || (quota?.searchesLeft ?? 0) < 3}
-          title="Uma busca por tipo — gasta 3 buscas da cota"
+          title={str.song.videos.searchAllTitle}
         >
           <span className="flex items-center gap-2">
             {searching === 'all' ? <Spinner size={15} /> : <IconSearch width={15} height={15} />}
-            Buscar as 3 versões
+            {str.song.videos.searchAll}
           </span>
         </NeuButton>
       </div>
@@ -178,7 +178,7 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
                   <button
                     onClick={() => setPlayingId(best.id)}
                     className="neu-inset relative h-12 w-20 shrink-0 overflow-hidden rounded-[10px]"
-                    title="Tocar aqui dentro"
+                    title={str.song.videos.playHere}
                   >
                     <img
                       src={`https://i.ytimg.com/vi/${best.videoId}/mqdefault.jpg`}
@@ -208,7 +208,7 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
                     </button>
                     <div className="mt-1 flex items-center gap-1.5">
                       {best.verified ? (
-                        <Badge tone="ok">confirmado</Badge>
+                        <Badge tone="ok">{str.song.videos.confirmed}</Badge>
                       ) : (
                         <Badge tone={best.confidence > 0.75 ? 'info' : 'warn'}>
                           {Math.round(best.confidence * 100)}%
@@ -222,7 +222,7 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
                           await refresh()
                         }}
                         className="text-txt-micro hover:text-danger ml-auto"
-                        title="Remover"
+                        title={str.common.remove}
                       >
                         <IconX width={12} height={12} />
                       </button>
@@ -239,14 +239,14 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
                   >
                     <span className="flex items-center gap-1.5">
                       {searching === role ? <Spinner size={11} /> : null}
-                      buscar só este
+                      {str.song.videos.searchOne}
                     </span>
                   </NeuButton>
                   <button
                     onClick={() => openManualSearch(role)}
                     className="gradient-text text-[10px] font-semibold"
                   >
-                    buscar no navegador
+                    {str.song.videos.searchBrowser}
                   </button>
                 </div>
               )}
@@ -270,19 +270,19 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
         <NeuCard className="p-4">
           <EmptyState
             icon={<IconYoutube width={24} height={24} />}
-            title="Nenhum vídeo ainda"
-            description="Busque as três versões acima, ou cole a URL de um vídeo que você já conhece — colar não gasta cota."
+            title={str.song.videos.noneTitle}
+            description={str.song.videos.noneBody}
           />
         </NeuCard>
       )}
 
       {/* manual add — the zero-quota path */}
       <NeuCard className="p-4">
-        <div className="micro-label mb-3">Adicionar manualmente (não gasta cota)</div>
+        <div className="micro-label mb-3">{str.song.videos.manualTitle}</div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[240px] flex-1">
             <NeuInput
-              placeholder="Cole a URL do YouTube aqui"
+              placeholder={str.song.videos.pasteUrl}
               value={manualUrl}
               onChange={(e) => setManualUrl(e.target.value)}
             />
@@ -297,14 +297,14 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
             />
           </div>
           <NeuButton variant="accent" onClick={addManual}>
-            Adicionar
+            {str.common.add}
           </NeuButton>
         </div>
       </NeuCard>
 
       {refs.length > 0 && (
         <NeuCard className="p-4">
-          <div className="micro-label mb-3">Todos os vídeos ({refs.length})</div>
+          <div className="micro-label mb-3">{str.song.videos.all(refs.length)}</div>
           <div className="space-y-1.5">
             {refs.map((r) => (
               <div key={r.id} className="flex items-center gap-2.5 text-xs">
@@ -315,7 +315,7 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
                     'min-w-0 flex-1 truncate text-left',
                     current?.id === r.id ? 'gradient-text font-semibold' : 'hover:text-accent-2'
                   )}
-                  title="Tocar aqui dentro"
+                  title={str.song.videos.playHere}
                 >
                   {r.title ?? r.videoId}
                 </button>
@@ -323,7 +323,7 @@ function VideoTab({ song }: { song: SongView }): ReactNode {
                 <button
                   onClick={() => void api.shell.openExternal(watchUrl(r.videoId))}
                   className="text-txt-micro hover:text-txt shrink-0 text-[10px]"
-                  title="Abrir no YouTube"
+                  title={str.song.videos.openOnYoutube}
                 >
                   ↗
                 </button>
@@ -365,6 +365,7 @@ function ChartTab({
   sections: SectionView[]
   onChanged: () => void
 }): ReactNode {
+  const str = useStrings()
   const { toast, show, clear } = useToast()
   const [charts, setCharts] = useState<
     Array<{ id: number; kind: string; format: string; content: string; sourceUrl: string | null }>
@@ -398,7 +399,7 @@ function ChartTab({
       const res = await api.lyrics.fetch(song.id)
       if (isError(res)) show(res.error, 'danger')
       else {
-        show(res.synced ? 'Letra sincronizada encontrada no LRCLIB' : 'Letra simples encontrada', 'ok')
+        show(res.synced ? str.song.chart.lyricsSynced : str.song.chart.lyricsPlain, 'ok')
         await refresh()
       }
     } finally {
@@ -412,9 +413,9 @@ function ChartTab({
     try {
       const res = await api.llm.toChordPro(song.id, draft)
       setDraft(res.content)
-      show(`Convertido para ChordPro via ${res.provider}`, 'ok')
+      show(str.song.chart.converted(res.provider), 'ok')
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha na conversão', 'danger')
+      show(err instanceof Error ? err.message : str.song.chart.convertFailed, 'danger')
     } finally {
       setBusy(false)
     }
@@ -444,25 +445,25 @@ function ChartTab({
         sections: sections.map((s) => ({ name: s.name, startMs: s.startMs }))
       })
       if (!content) {
-        show('Não deu para montar a cifra com esses dados', 'danger')
+        show(str.song.chart.cannotBuild, 'danger')
         return
       }
       if (chords) {
         setDraft(content)
         setEditing('chords')
-        show('Cifra montada — confira antes de salvar por cima da atual', 'warn')
+        show(str.song.chart.builtCheck, 'warn')
         return
       }
       await api.charts.save(song.id, 'chords', 'chordpro', content)
       await refresh()
       show(
         timed.length
-          ? `Cifra montada com ${timed.length} linhas da letra sincronizada`
-          : 'Grade de acordes montada — a letra não tinha marcação de tempo',
+          ? str.song.chart.builtWith(timed.length)
+          : str.song.chart.builtGrid,
         'ok'
       )
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao montar a cifra', 'danger')
+      show(err instanceof Error ? err.message : str.song.chart.buildFailed, 'danger')
     } finally {
       setBusy(false)
     }
@@ -478,26 +479,28 @@ function ChartTab({
     )
     setEditing(null)
     await refresh()
-    show('Salvo', 'ok')
+    show(str.song.chart.saved, 'ok')
   }
 
   if (editing) {
     return (
       <NeuCard className="p-4">
         <div className="mb-3 flex items-center justify-between">
-          <div className="micro-label">Editando {editing === 'chords' ? 'cifra' : 'letra'}</div>
+          <div className="micro-label">
+            {editing === 'chords' ? str.song.chart.editingChords : str.song.chart.editingLyrics}
+          </div>
           <div className="flex gap-2">
             {editing === 'chords' && (
               <NeuButton onClick={convertToChordPro} disabled={busy}>
                 <span className="flex items-center gap-1.5">
                   {busy ? <Spinner size={13} /> : <IconSparkle width={14} height={14} />}
-                  Limpar com IA
+                  {str.song.chart.cleanWithAi}
                 </span>
               </NeuButton>
             )}
-            <NeuButton onClick={() => setEditing(null)}>Cancelar</NeuButton>
+            <NeuButton onClick={() => setEditing(null)}>{str.common.cancel}</NeuButton>
             <NeuButton variant="accent" onClick={save}>
-              Salvar
+              {str.common.save}
             </NeuButton>
           </div>
         </div>
@@ -508,8 +511,8 @@ function ChartTab({
           className="neu-inset text-txt h-[420px] w-full resize-none rounded-[16px] p-4 font-mono text-[13px] outline-none"
           placeholder={
             editing === 'chords'
-              ? 'Cole a cifra aqui (de qualquer site) e clique em "Limpar com IA" para virar ChordPro'
-              : 'Cole a letra aqui'
+              ? str.song.chart.pasteChords(str.song.chart.cleanWithAi)
+              : str.song.chart.pasteLyrics
           }
         />
       </NeuCard>
@@ -523,7 +526,7 @@ function ChartTab({
       <div className="grid gap-4 lg:grid-cols-2">
         <NeuCard className="p-4">
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="micro-label">Cifra</div>
+            <div className="micro-label">{str.song.chart.chords}</div>
             <div className="flex gap-2">
               <NeuButton
                 className="!px-3 !py-1.5 !text-xs"
@@ -533,7 +536,7 @@ function ChartTab({
               >
                 <span className="flex items-center gap-1.5">
                   {busy ? <Spinner size={13} /> : <IconChords width={14} height={14} />}
-                  Gerar dos acordes
+                  {str.song.chart.fromChords}
                 </span>
               </NeuButton>
               <NeuButton
@@ -545,7 +548,7 @@ function ChartTab({
                   setEditing('chords')
                 }}
               >
-                {chords ? 'Editar' : 'Adicionar'}
+                {chords ? str.common.edit : str.common.add}
               </NeuButton>
             </div>
           </div>
@@ -557,8 +560,8 @@ function ChartTab({
           ) : (
             <EmptyState
               icon={<IconChart width={24} height={24} />}
-              title="Sem cifra"
-              description="Cole de qualquer site de cifras e a IA converte para ChordPro."
+              title={str.song.chart.noChords}
+              description={str.song.chart.noChordsBody}
             />
           )}
         </NeuCard>
@@ -566,11 +569,12 @@ function ChartTab({
         <NeuCard className="p-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="micro-label">
-              Letra {lyrics?.format === 'lrc' && <span className="text-ok ml-1">sincronizada</span>}
+              {str.song.chart.lyrics}{' '}
+              {lyrics?.format === 'lrc' && <span className="text-ok ml-1">{str.song.chart.synced}</span>}
             </div>
             <div className="flex gap-2">
               <NeuButton className="!px-3 !py-1.5 !text-xs" onClick={fetchLyrics} disabled={busy}>
-                {busy ? <Spinner size={13} /> : 'Buscar no LRCLIB'}
+                {busy ? <Spinner size={13} /> : str.song.chart.fetchLyrics}
               </NeuButton>
               <NeuButton
                 className="!px-3 !py-1.5 !text-xs"
@@ -579,7 +583,7 @@ function ChartTab({
                   setEditing('lyrics')
                 }}
               >
-                {lyrics ? 'Editar' : 'Adicionar'}
+                {lyrics ? str.common.edit : str.common.add}
               </NeuButton>
             </div>
           </div>
@@ -592,8 +596,8 @@ function ChartTab({
           ) : (
             <EmptyState
               icon={<IconChart width={24} height={24} />}
-              title="Sem letra"
-              description="O LRCLIB é gratuito e não precisa de chave."
+              title={str.song.chart.noLyrics}
+              description={str.song.chart.noLyricsBody}
             />
           )}
         </NeuCard>
@@ -621,6 +625,7 @@ function DataTab({
   tunings: TuningView[]
   onSaved: () => void
 }): ReactNode {
+  const str = useStrings()
   const { toast, show, clear } = useToast()
   const [form, setForm] = useState({
     title: song.title,
@@ -649,8 +654,7 @@ function DataTab({
     if (
       sections.length > 0 &&
       !window.confirm(
-        `Isso substitui os ${sections.length} trechos atuais desta música e o progresso ` +
-          'marcado em cada um. Continuar?'
+        str.song.data.replaceConfirm(sections.length)
       )
     ) {
       return
@@ -660,11 +664,11 @@ function DataTab({
       const res = await api.llm.sections(song.id)
       if (isError(res)) show(res.error, 'danger')
       else {
-        show(`${res.sections.length} trechos salvos`, 'ok')
+        show(str.song.data.sectionsSaved(res.sections.length), 'ok')
         onSaved()
       }
     } catch (err) {
-      show(err instanceof Error ? err.message : 'Falha ao consultar a IA', 'danger')
+      show(err instanceof Error ? err.message : str.song.data.aiFailed, 'danger')
     } finally {
       setSectionsLoading(false)
     }
@@ -682,22 +686,22 @@ function DataTab({
       tuningId: form.tuningId ? Number(form.tuningId) : null,
       notes: form.notes || null
     })
-    show('Salvo', 'ok')
+    show(str.song.chart.saved, 'ok')
     onSaved()
   }
 
   return (
     <div className="space-y-4">
       <NeuCard className="p-4">
-        <div className="micro-label mb-3">Dados da música</div>
+        <div className="micro-label mb-3">{str.song.data.title}</div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <NeuInput
-            label="título"
+            label={str.song.data.fields.title}
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
           />
           <NeuInput
-            label="tom"
+            label={str.song.data.fields.key}
             placeholder="Em, A, F#m…"
             value={form.musicalKey}
             onChange={(e) => setForm({ ...form, musicalKey: e.target.value })}
@@ -709,17 +713,17 @@ function DataTab({
             onChange={(e) => setForm({ ...form, bpm: e.target.value })}
           />
           <NeuInput
-            label="compasso"
+            label={str.song.data.fields.timeSignature}
             placeholder="4/4"
             value={form.timeSignature}
             onChange={(e) => setForm({ ...form, timeSignature: e.target.value })}
           />
           <NeuSelect
-            label="afinação"
+            label={str.song.data.fields.tuning}
             value={form.tuningId}
             onChange={(v) => setForm({ ...form, tuningId: v })}
             options={[
-              { value: '', label: '— nenhuma —' },
+              { value: '', label: str.song.data.fields.noTuning },
               ...tunings.map((t) => ({
                 value: String(t.id),
                 label: `${t.name} (${t.strings.join(' ')})`
@@ -727,14 +731,14 @@ function DataTab({
             ]}
           />
           <NeuInput
-            label="capotraste"
+            label={str.song.data.fields.capo}
             type="number"
             value={form.capo}
             onChange={(e) => setForm({ ...form, capo: e.target.value })}
           />
         </div>
         <div className="mt-3">
-          <label className="micro-label mb-2 block">anotações</label>
+          <label className="micro-label mb-2 block">{str.song.data.fields.notes}</label>
           <textarea
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -743,7 +747,7 @@ function DataTab({
         </div>
         <div className="mt-3">
           <NeuButton variant="accent" onClick={save}>
-            Salvar
+            {str.common.save}
           </NeuButton>
         </div>
       </NeuCard>
@@ -751,8 +755,8 @@ function DataTab({
       <div className="grid gap-4 lg:grid-cols-2">
         <NeuCard className="flex flex-col p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="micro-label">Seções ({sections.length})</div>
-            {aiSections > 0 && <Badge tone="accent">{aiSections} pela IA</Badge>}
+            <div className="micro-label">{str.song.data.sections(sections.length)}</div>
+            {aiSections > 0 && <Badge tone="accent">{str.song.data.byAi(aiSections)}</Badge>}
           </div>
 
           {sections.length ? (
@@ -765,14 +769,14 @@ function DataTab({
                   </span>
                   {s.startBar !== null && s.endBar !== null ? (
                     <span className="text-txt-micro tabular-nums">
-                      c. {s.startBar + 1}–{s.endBar + 1}
+                      {str.song.data.bars(s.startBar + 1, s.endBar + 1)}
                     </span>
                   ) : s.startMs !== null ? (
                     <span className="text-txt-micro tabular-nums">
                       {formatDuration(s.startMs)}
                     </span>
                   ) : (
-                    <span className="text-txt-micro">sem posição</span>
+                    <span className="text-txt-micro">{str.song.data.noPosition}</span>
                   )}
                   <span className="text-txt-micro">{s.source}</span>
                 </div>
@@ -780,16 +784,15 @@ function DataTab({
             </div>
           ) : (
             <p className="text-txt-micro text-xs leading-relaxed">
-              Nenhuma seção. Arquivos Guitar Pro com marcadores criam as seções automaticamente —
-              quando não vêm no arquivo, a IA pode montar a estrutura da música.
+              {str.song.data.noSections}
             </p>
           )}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <p className="text-txt-micro min-w-[140px] flex-1 text-[10px] leading-snug">
               {sections.length
-                ? 'Buscar de novo substitui estes trechos e o progresso marcado neles.'
-                : 'Os trechos viram os botões de loop no player e as linhas de progresso.'}
+                ? str.song.data.againHint
+                : str.song.data.firstHint}
             </p>
             <NeuButton
               variant={sections.length ? 'default' : 'accent'}
@@ -799,14 +802,14 @@ function DataTab({
             >
               <span className="flex items-center gap-2">
                 {sectionsLoading ? <Spinner size={13} /> : <IconSparkle width={14} height={14} />}
-                {sections.length ? 'Buscar de novo' : 'Buscar seções com IA'}
+                {sections.length ? str.song.data.again : str.song.data.fetch}
               </span>
             </NeuButton>
           </div>
         </NeuCard>
 
         <NeuCard className="p-4">
-          <div className="micro-label mb-3">Arquivos ({media.length})</div>
+          <div className="micro-label mb-3">{str.song.data.files(media.length)}</div>
           <div className="space-y-1">
             {media.map((m) => (
               <div key={m.id} className="flex items-center gap-2 text-xs">
@@ -866,13 +869,13 @@ function ProgressPanel({
   }
 
   const rows: Array<{ id: number | null; name: string }> = [
-    { id: null, name: 'Música inteira' },
+    { id: null, name: str.song.progress.wholeSong },
     ...sections.map((s) => ({ id: s.id, name: s.name }))
   ]
 
   return (
     <NeuCard className="p-4">
-      <div className="micro-label mb-3">Progresso por trecho</div>
+      <div className="micro-label mb-3">{str.song.progress.title}</div>
 
       <div className="space-y-1.5">
         {rows.map((row) => {
@@ -883,7 +886,7 @@ function ProgressPanel({
               {/* one click puts this exact trecho at the top of today's list */}
               <button
                 onClick={() => onToggleQueue(row.id)}
-                title={pinned ? 'Tirar da fila de estudos' : 'Adicionar à fila de estudos'}
+                title={pinned ? str.song.progress.dequeue : str.song.progress.enqueue}
                 className={cx(
                   'grid h-6 w-6 shrink-0 place-items-center rounded-[8px] text-sm leading-none font-bold',
                   pinned ? 'neu-glow gradient-text' : 'neu-press text-txt-micro'
@@ -915,7 +918,7 @@ function ProgressPanel({
                 ))}
               </div>
               {p?.bestBpm && (
-                <Badge tone="ok" title="Melhor tempo tocado limpo">
+                <Badge tone="ok" title={str.song.progress.best}>
                   {Math.round(p.bestBpm)} bpm
                 </Badge>
               )}
@@ -933,8 +936,7 @@ function ProgressPanel({
       </div>
 
       <p className="text-txt-micro mt-3 text-[11px] leading-snug">
-        O <b>+</b> na frente de cada linha manda aquele trecho para a fila de estudos de hoje, em
-        Progresso. As porcentagens contam só a guitarra.
+        {str.song.progress.help.start} <b>+</b> {str.song.progress.help.end}
       </p>
     </NeuCard>
   )
@@ -954,19 +956,17 @@ function ProgressPanel({
  */
 const HUB_TABS: Array<{
   id: SongTab
-  label: string
   icon: typeof IconPractice
-  hint: string
 }> = [
-  { id: 'visao', label: 'Visão geral', icon: IconProgress, hint: 'Status por trecho' },
-  { id: 'estudar', label: 'Tablatura', icon: IconPractice, hint: 'Guitar Pro com player' },
-  { id: 'stems', label: 'Stems', icon: IconWave, hint: 'Faixas separadas' },
-  { id: 'video', label: 'Vídeos', icon: IconYoutube, hint: 'Aulas e backing tracks' },
-  { id: 'cifra', label: 'Cifra & Letra', icon: IconChords, hint: 'Acordes e letra' },
-  { id: 'timbre', label: 'Timbre', icon: IconTone, hint: 'Ajuste do seu rig' },
-  { id: 'afinador', label: 'Afinador', icon: IconTuner, hint: 'Afinação desta música' },
-  { id: 'lab', label: 'Laboratório', icon: IconLab, hint: 'Separar e analisar' },
-  { id: 'dados', label: 'Dados', icon: IconGrid, hint: 'Tom, andamento, arquivos' }
+  { id: 'visao', icon: IconProgress },
+  { id: 'estudar', icon: IconPractice },
+  { id: 'stems', icon: IconWave },
+  { id: 'video', icon: IconYoutube },
+  { id: 'cifra', icon: IconChords },
+  { id: 'timbre', icon: IconTone },
+  { id: 'afinador', icon: IconTuner },
+  { id: 'lab', icon: IconLab },
+  { id: 'dados', icon: IconGrid }
 ]
 
 /** The rooms that manage their own scrolling and want the full height. */
@@ -983,11 +983,12 @@ function HubNav({
   song: SongView
   stemCount: number
 }): ReactNode {
+  const str = useStrings()
   /** A short note on the right of a row when the room has nothing to show yet. */
   const missing = (id: SongTab): string | null => {
-    if (id === 'estudar' && !song.hasGuitarPro) return 'sem GP'
-    if (id === 'stems' && stemCount === 0) return 'sem stems'
-    if (id === 'lab' && !song.hasAudio) return 'sem áudio'
+    if (id === 'estudar' && !song.hasGuitarPro) return str.song.hub.noGp
+    if (id === 'stems' && stemCount === 0) return str.song.hub.noStems
+    if (id === 'lab' && !song.hasAudio) return str.song.hub.noAudio
     return null
   }
 
@@ -1001,14 +1002,14 @@ function HubNav({
           <button
             key={item.id}
             onClick={() => onPick(item.id)}
-            title={item.hint}
+            title={str.song.hub.tabs[item.id].hint}
             className={cx(
               'flex items-center gap-2.5 rounded-[13px] px-3 py-2 text-left transition-all',
               active ? 'neu-raised-sm gradient-text' : 'text-txt-dim hover:text-txt'
             )}
           >
             <Icon width={16} height={16} className="shrink-0" />
-            <span className="min-w-0 flex-1 truncate text-xs font-semibold">{item.label}</span>
+            <span className="min-w-0 flex-1 truncate text-xs font-semibold">{str.song.hub.tabs[item.id].label}</span>
             {note && <span className="text-txt-micro shrink-0 text-[9px]">{note}</span>}
             {item.id === 'stems' && stemCount > 0 && (
               <span className="text-txt-micro shrink-0 text-[9px] tabular-nums">{stemCount}</span>
@@ -1030,6 +1031,7 @@ export function SongScreen({
   tab?: SongTab
   sectionId?: number | null
 }): ReactNode {
+  const str = useStrings()
   const go = useNav((s) => s.go)
   const { toast, show, clear } = useToast()
   const [song, setSong] = useState<SongView | null>(null)
@@ -1096,7 +1098,7 @@ export function SongScreen({
     if (on) await api.progress.dequeue(songId, secId)
     else await api.progress.enqueue(songId, secId)
     await refreshQueue()
-    show(on ? 'Saiu da fila de estudos' : 'Na fila de estudos', on ? 'neutral' : 'ok')
+    show(on ? str.song.hub.left : str.song.hub.queued, on ? 'neutral' : 'ok')
   }
 
   if (loading) {
@@ -1109,8 +1111,8 @@ export function SongScreen({
   if (!song) {
     return (
       <EmptyState
-        title="Música não encontrada"
-        action={<NeuButton onClick={() => go({ name: 'setlist' })}>Voltar ao setlist</NeuButton>}
+        title={str.errors.songNotFound}
+        action={<NeuButton onClick={() => go({ name: 'setlist' })}>{str.song.hub.backToSetlist}</NeuButton>}
       />
     )
   }
@@ -1133,7 +1135,7 @@ export function SongScreen({
             <span className="text-[12px] font-bold tabular-nums">{song.mastery}</span>
           </ProgressRing>
           <div className="min-w-0">
-            <div className="micro-label truncate">{song.artist ?? 'sem artista'}</div>
+            <div className="micro-label truncate">{song.artist ?? str.song.hub.noArtist}</div>
             <div className="truncate text-sm font-bold" title={song.title}>
               {song.title}
             </div>
@@ -1147,11 +1149,11 @@ export function SongScreen({
         <NeuButton
           variant={songQueued ? 'accent' : 'default'}
           onClick={() => void toggleQueue(null)}
-          title="A fila de hoje fica na tela de Progresso"
+          title={str.song.hub.queueTitle}
         >
           <span className="flex items-center justify-center gap-2 text-[11px]">
             <IconClock width={14} height={14} />
-            {songQueued ? 'Na fila de estudos' : 'Add à fila de estudos'}
+            {songQueued ? str.song.hub.queued : str.song.hub.enqueue}
           </span>
         </NeuButton>
       </aside>
@@ -1164,10 +1166,13 @@ export function SongScreen({
           {song.musicalKey && <Badge tone="info">{song.musicalKey}</Badge>}
           {song.bpm && <Badge>{Math.round(song.bpm)} bpm</Badge>}
           {song.timeSignature && <Badge>{song.timeSignature}</Badge>}
-          {song.capo > 0 && <Badge>capo {song.capo}</Badge>}
+          {song.capo > 0 && <Badge>{str.song.hub.capo(song.capo)}</Badge>}
           <span className="text-txt-micro ml-auto text-[11px]">
-            {formatDuration(song.durationMs)} · {sections.length} trechos · último treino{' '}
-            {formatRelative(song.lastPracticedAt)}
+            {str.song.hub.summary(
+              formatDuration(song.durationMs),
+              sections.length,
+              formatRelative(song.lastPracticedAt)
+            )}
           </span>
         </div>
 
@@ -1183,7 +1188,7 @@ export function SongScreen({
                   tab === item.id ? 'neu-glow gradient-text' : 'neu-press text-txt-dim'
                 )}
               >
-                {item.label}
+                {str.song.hub.tabs[item.id].label}
               </button>
             ))}
           </div>
@@ -1203,19 +1208,19 @@ export function SongScreen({
               <div className="flex flex-wrap gap-2">
                 <NeuButton variant="accent" onClick={() => setTab('estudar')}>
                   <span className="flex items-center gap-2">
-                    <IconPractice width={15} height={15} /> Abrir a tablatura
+                    <IconPractice width={15} height={15} /> {str.song.hub.openTab}
                   </span>
                 </NeuButton>
                 {stems.length > 0 && (
                   <NeuButton onClick={() => setTab('stems')}>
                     <span className="flex items-center gap-2">
-                      <IconWave width={15} height={15} /> Tocar com os stems
+                      <IconWave width={15} height={15} /> {str.song.hub.playStems}
                     </span>
                   </NeuButton>
                 )}
                 <NeuButton onClick={() => setTab('cifra')}>
                   <span className="flex items-center gap-2">
-                    <IconChords width={15} height={15} /> Cifra & letra
+                    <IconChords width={15} height={15} /> {str.song.hub.chordsLyrics}
                   </span>
                 </NeuButton>
               </div>

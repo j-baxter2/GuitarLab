@@ -152,6 +152,15 @@ const SAME_ON_PURPOSE = new Set([
   'manual.album',
   'manual.bpm',
   'manual.fewerFields',
+  // the song hub: "Stems" in every language, and words Spanish shares
+  'song.hub.tabs.stems.label',
+  'song.hub.tabs.estudar.label',
+  'song.hub.tabs.afinador.label',
+  'song.videos.confirmed',
+  'song.chart.lyrics',
+  'song.chart.synced',
+  'song.chart.editingLyrics',
+  'song.data.fields.title',
 
   /*
    * Portuguese and Spanish genuinely share these words. Checked one by one —

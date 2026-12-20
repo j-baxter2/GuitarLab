@@ -667,6 +667,127 @@ export const ptBR = {
         'O stem do Demucs traz um pouco de vazamento e o disco foi mixado e masterizado, então use a sugestão como direção e confirme de ouvido. A medida é do equilíbrio de frequências: ganho, compressão e ambiência você ajusta comparando os dois tocando.'
     }
   },
+  song: {
+    /** The song hub's menu, header and overview (SongScreen). */
+    hub: {
+      tabs: {
+        visao: { label: 'Visão geral', hint: 'Status por trecho' },
+        estudar: { label: 'Tablatura', hint: 'Guitar Pro com player' },
+        stems: { label: 'Stems', hint: 'Faixas separadas' },
+        video: { label: 'Vídeos', hint: 'Aulas e backing tracks' },
+        cifra: { label: 'Cifra & Letra', hint: 'Acordes e letra' },
+        timbre: { label: 'Timbre', hint: 'Ajuste do seu rig' },
+        afinador: { label: 'Afinador', hint: 'Afinação desta música' },
+        lab: { label: 'Laboratório', hint: 'Separar e analisar' },
+        dados: { label: 'Dados', hint: 'Tom, andamento, arquivos' }
+      },
+      noGp: 'sem GP',
+      noStems: 'sem stems',
+      noAudio: 'sem áudio',
+      noArtist: 'sem artista',
+      queueTitle: 'A fila de hoje fica na tela de Progresso',
+      queued: 'Na fila de estudos',
+      enqueue: 'Add à fila de estudos',
+      left: 'Saiu da fila de estudos',
+      backToSetlist: 'Voltar ao setlist',
+      capo: (n: number) => `capo ${n}`,
+      summary: (duration: string, sections: number, lastPracticed: string) =>
+        `${duration} · ${sections} trechos · último treino ${lastPracticed}`,
+      openTab: 'Abrir a tablatura',
+      playStems: 'Tocar com os stems',
+      chordsLyrics: 'Cifra & letra'
+    },
+    /** Progress per section, on the overview. */
+    progress: {
+      title: 'Progresso por trecho',
+      wholeSong: 'Música inteira',
+      enqueue: 'Adicionar à fila de estudos',
+      dequeue: 'Tirar da fila de estudos',
+      best: 'Melhor tempo tocado limpo',
+      /** Around the bold +, which stays in code. */
+      help: {
+        start: 'O',
+        end: 'na frente de cada linha manda aquele trecho para a fila de estudos de hoje, em Progresso. As porcentagens contam só a guitarra.'
+      }
+    },
+    /** The videos tab. */
+    videos: {
+      quota: 'Cota do YouTube:',
+      quotaLeft: (used: number, limit: number) => `buscas restantes hoje (${used}/${limit} unidades)`,
+      searchAll: 'Buscar as 3 versões',
+      searchAllTitle: 'Uma busca por tipo — gasta 3 buscas da cota',
+      found: (n: number) => `Encontrados ${n} vídeos`,
+      searchFailed: 'Falha na busca',
+      added: 'Vídeo adicionado',
+      playHere: 'Tocar aqui dentro',
+      confirmed: 'confirmado',
+      searchOne: 'buscar só este',
+      searchBrowser: 'buscar no navegador',
+      noneTitle: 'Nenhum vídeo ainda',
+      noneBody:
+        'Busque as três versões acima, ou cole a URL de um vídeo que você já conhece — colar não gasta cota.',
+      manualTitle: 'Adicionar manualmente (não gasta cota)',
+      pasteUrl: 'Cole a URL do YouTube aqui',
+      all: (n: number) => `Todos os vídeos (${n})`,
+      openOnYoutube: 'Abrir no YouTube'
+    },
+    /** The chords and lyrics tab. */
+    chart: {
+      chords: 'Cifra',
+      fromChords: 'Gerar dos acordes',
+      noChords: 'Sem cifra',
+      noChordsBody: 'Cole de qualquer site de cifras e a IA converte para ChordPro.',
+      lyrics: 'Letra',
+      synced: 'sincronizada',
+      fetchLyrics: 'Buscar no LRCLIB',
+      noLyrics: 'Sem letra',
+      noLyricsBody: 'O LRCLIB é gratuito e não precisa de chave.',
+      lyricsSynced: 'Letra sincronizada encontrada no LRCLIB',
+      lyricsPlain: 'Letra simples encontrada',
+      editingChords: 'Editando cifra',
+      editingLyrics: 'Editando letra',
+      cleanWithAi: 'Limpar com IA',
+      pasteChords: (button: string) =>
+        `Cole a cifra aqui (de qualquer site) e clique em "${button}" para virar ChordPro`,
+      pasteLyrics: 'Cole a letra aqui',
+      converted: (provider: string) => `Convertido para ChordPro via ${provider}`,
+      convertFailed: 'Falha na conversão',
+      cannotBuild: 'Não deu para montar a cifra com esses dados',
+      builtCheck: 'Cifra montada — confira antes de salvar por cima da atual',
+      builtWith: (lines: number) => `Cifra montada com ${lines} linhas da letra sincronizada`,
+      builtGrid: 'Grade de acordes montada — a letra não tinha marcação de tempo',
+      buildFailed: 'Falha ao montar a cifra',
+      saved: 'Salvo'
+    },
+    /** The song data tab. */
+    data: {
+      title: 'Dados da música',
+      fields: {
+        title: 'título',
+        key: 'tom',
+        timeSignature: 'compasso',
+        tuning: 'afinação',
+        noTuning: '— nenhuma —',
+        capo: 'capotraste',
+        notes: 'anotações'
+      },
+      sections: (n: number) => `Seções (${n})`,
+      byAi: (n: number) => `${n} pela IA`,
+      bars: (from: number, to: number) => `c. ${from}–${to}`,
+      noPosition: 'sem posição',
+      noSections:
+        'Nenhuma seção. Arquivos Guitar Pro com marcadores criam as seções automaticamente — quando não vêm no arquivo, a IA pode montar a estrutura da música.',
+      againHint: 'Buscar de novo substitui estes trechos e o progresso marcado neles.',
+      firstHint: 'Os trechos viram os botões de loop no player e as linhas de progresso.',
+      again: 'Buscar de novo',
+      fetch: 'Buscar seções com IA',
+      replaceConfirm: (n: number) =>
+        `Isso substitui os ${n} trechos atuais desta música e o progresso marcado em cada um. Continuar?`,
+      sectionsSaved: (n: number) => `${n} trechos salvos`,
+      aiFailed: 'Falha ao consultar a IA',
+      files: (n: number) => `Arquivos (${n})`
+    }
+  },
   update: {
     available: (version: string) => `Versão ${version} disponível`,
     download: 'Baixar',
