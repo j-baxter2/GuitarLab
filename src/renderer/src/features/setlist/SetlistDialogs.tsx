@@ -34,6 +34,7 @@ export function Modal({
   children: ReactNode
   wide?: boolean
 }): ReactNode {
+  const str = useStrings()
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()
@@ -53,7 +54,7 @@ export function Modal({
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-base font-bold">{title}</h2>
-          <button onClick={onClose} className="text-txt-micro hover:text-txt" title="Fechar">
+          <button onClick={onClose} className="text-txt-micro hover:text-txt" title={str.common.close}>
             <IconX width={16} height={16} />
           </button>
         </div>
