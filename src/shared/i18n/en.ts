@@ -53,7 +53,8 @@ export const en: Catalog = {
     settings: 'Settings',
     tuner: 'Tuner',
     song: 'Song',
-    stage: 'Stage'
+    stage: 'Stage',
+    stageMode: 'Stage Mode'
   },
 
   labels: {

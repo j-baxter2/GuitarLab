@@ -67,7 +67,8 @@ export const ptBR = {
     settings: 'Ajustes',
     tuner: 'Afinador',
     song: 'Música',
-    stage: 'Palco'
+    stage: 'Palco',
+    stageMode: 'Modo Palco'
   },
 
   /** Labels that used to live in shared/types.ts and shared/sort.ts. */

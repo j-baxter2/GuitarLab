@@ -53,7 +53,8 @@ export const es: Catalog = {
     settings: 'Ajustes',
     tuner: 'Afinador',
     song: 'Canción',
-    stage: 'Escenario'
+    stage: 'Escenario',
+    stageMode: 'Modo Escenario'
   },
 
   labels: {
